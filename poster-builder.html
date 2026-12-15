@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moss 海报制作</title>
+<style>
+:root { color-scheme: light; font-family: Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif; color:#111; background:#f5f9f0 }
+* { box-sizing:border-box }
+body { margin:0 auto; max-width:1510px; padding:24px }
+header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:20px }
+h1 { margin:0; font-size:24px }
+main { display:grid; grid-template-columns:minmax(276px,340px) minmax(0,1fr); gap:24px; align-items:start }
+aside, section { background:#fff; border:1px solid #dce3db; border-radius:20px; padding:18px }
+section { position:sticky; top:18px }
+label { display:block; margin-bottom:12px; font-size:14px; font-weight:650 }
+input:not([type=file]), select, textarea { display:block; width:100%; margin-top:4px; padding:8px; border:1px solid #dce3db; border-radius:8px; font:inherit; font-weight:400; background:#fff }
+input[type=file] { display:block; width:100%; margin-top:5px; font-weight:400 }
+input[type=color] { height:38px }
+textarea { resize:vertical }
+button { font:inherit; font-size:14px; cursor:pointer; border:1px solid #dce3db; border-radius:10px; padding:9px 13px; background:white; color:#111 }
+button.primary { background:#a2ff60; border-color:#a2ff60; font-weight:750 }
+button:disabled { opacity:.48; cursor:default }
+canvas { display:block; width:100%; height:auto; border:1px solid #dce3db; border-radius:10px }
+section.narrow canvas { max-width:360px; margin:auto }
+.actions { display:flex; gap:8px; flex-wrap:wrap }
+.status { font-size:13px; color:#49524a; margin:10px 0 0 }
+summary { cursor:pointer; margin:12px 0 }
+@media(max-width:820px) { main { display:flex; flex-direction:column-reverse } main > * { width:100% } section { position:static } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Moss 海报制作</h1>
+  <div class="actions">
+    <button id="save">保存项目</button>
+    <button id="open">打开项目</button>
+    <button id="export" class="primary" disabled>导出 PNG</button>
+  </div>
+  <input id="project" type="file" accept=".json,application/json" hidden>
+</header>
+<main>
+  <aside>
+    <label>版式<select id="layout">
+      <option value="partner">合作官宣</option>
+      <option value="explain">机制说明</option>
+      <option value="ama">X Space／AMA</option>
+      <option value="faq">FAQ</option>
+    </select></label>
+    <div id="fields"></div>
+    <details open>
+      <summary>品牌素材</summary>
+      <div id="assets"></div>
+      <p id="assetState" class="status"></p>
+    </details>
+    <details>
+      <summary>配色</summary>
+      <label>强调色<input id="accent" type="color" value="#a2ff60"></label>
+      <label>画布底色<select id="background">
+        <option value="default">跟随模板</option>
+        <option value="#ffffff">白色</option>
+        <option value="#f5f9f0">浅苔色</option>
+      </select></label>
+    </details>
+  </aside>
+  <section id="preview" aria-label="海报预览">
+    <canvas id="poster" width="1200" height="675"></canvas>
+    <p id="status" class="status" role="status"></p>
+    <p id="notice" class="status" role="status"></p>
+    <div class="actions" style="margin-top:10px">
+      <button id="zoom" aria-pressed="false">手机宽度预览</button>
+      <button id="draft">导出带标记草稿</button>
+    </div>
+  </section>
+</main>
+<script>
+const layouts = {
+  partner: [
+    ['title','标题','MOSS ECOSYSTEM'],
+    ['highlight','强调词','PARTNER'],
+    ['footer','页脚链接（可选）','']
+  ],
+  explain: [
+    ['title','标题','HOW IT WORKS'],
+    ['highlight','强调词','TWO STEPS'],
+    ['left','左卡标题','第一步'],
+    ['leftBody','左卡说明','输入需要处理的内容'],
+    ['right','右卡标题','第二步'],
+    ['rightBody','右卡说明','检查并确认结果'],
+    ['leftFoot','左侧补充（可选）',''],
+    ['rightFoot','右侧补充（可选）',''],
+    ['footer','页脚链接（可选）','']
+  ],
+  ama: [
+    ['title','活动标题','X Space AMA'],
+    ['topic','活动主题','填写本次对谈主题'],
+    ['time','日期、时间和时区','填写日期与时间（UTC+8）'],
+    ['guests','名单，每行填 角色｜姓名与身份｜@账号','主持人｜主持人姓名｜@host_example\n嘉宾｜嘉宾姓名与身份｜@guest_example']
+  ],
+  faq: [
+    ['title','主问题','如何参与本次活动？'],
+    ['highlight','一句话回答','先核对参与条件'],
+    ['left','左卡标题','活动前'],
+    ['leftTag','左卡重点','查看条件'],
+    ['leftBody','左卡说明','检查本次活动的参与方式'],
+    ['right','右卡标题','活动中'],
+    ['rightTag','右卡重点','跟随指引'],
+    ['rightBody','右卡说明','按照本次活动页面上的步骤参与'],
+    ['footer','页脚链接（可选）','']
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const canvas = $('poster');
+const ctx = canvas.getContext('2d');
+const fontFamily = 'Inter, "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
+const assetPattern = /^data:image\/(?:png|jpeg|webp|svg\+xml);base64,/;
+const entries = Object.entries;
+const defaults = key => Object.fromEntries(layouts[key].map(([id,,value]) => [id,value]));
+let state = { layout:'partner', fields:defaults('partner'), accent:'#a2ff60', background:'default', assets:{} };
+let images = {};
+let issues = [];
+let busy = false;
+
+function guestRows() {
+  return (state.fields.guests || '').split('\n').map(line => line.trim()).filter(Boolean)
+    .map(line => line.split(/[｜|]/).map(part => part.trim()));
+}
+
+function assetSlots() {
+  const base = [['logo','Moss 官方 Logo'],['mascot','Moss 吉祥物']];
+  if (state.layout === 'partner') return [...base,['partner','合作方 Logo']];
+  if (state.layout === 'ama') {
+    return [...base,...guestRows().slice(0,6).map((row,i) => ['avatar'+i, (row[1] || '嘉宾 '+(i+1))+'头像（可选）'])];
+  }
+  return base;
+}
+
+function mountFields() {
+  $('layout').value = state.layout;
+  $('accent').value = state.accent;
+  $('background').value = state.background;
+  $('fields').replaceChildren();
+  for (const [key,label] of layouts[state.layout]) {
+    const holder = document.createElement('label');
+    holder.textContent = label;
+    const input = document.createElement(key === 'guests' ? 'textarea' : 'input');
+    input.value = state.fields[key];
+    input.dataset.field = key;
+    if (key === 'guests') input.rows = 5;
+    input.addEventListener('input', () => {
+      state.fields[key] = input.value;
+      if (key === 'guests') mountAssets();
+      render();
+    });
+    holder.append(input);
+    $('fields').append(holder);
+  }
+  mountAssets();
+}
+
+function mountAssets() {
+  $('assets').replaceChildren();
+  for (const [key, label] of assetSlots()) {
+    const holder = document.createElement('label');
+    holder.textContent = label + (state.assets[key] ? ' · 已载入' : '');
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/png,image/jpeg,image/webp,image/svg+xml,.svg';
+    input.dataset.asset = key;
+    input.addEventListener('change', async () => {
+      const file = input.files[0];
+      if (!file) return;
+      await withStatus(async () => {
+        if (file.size > 12 * 1024 * 1024) throw Error('单张素材需小于 12 MB。');
+        const data = await fileData(file);
+        const image = await decodeImage(data);
+        state.assets[key] = data;
+        images[key] = image;
+        mountAssets();
+      });
+    });
+    holder.append(input);
+    $('assets').append(holder);
+    if (state.assets[key]) {
+      const clear = document.createElement('button');
+      clear.textContent = '移除' + label.replace('（可选）','');
+      clear.addEventListener('click', () => {
+        delete state.assets[key];
+        delete images[key];
+        mountAssets();
+        render();
+      });
+      $('assets').append(clear);
+    }
+  }
+  $('assetState').textContent = '头像按名单顺序对应。调整名单顺序后请核对头像。';
+  $('assetState').hidden = state.layout !== 'ama';
+}
+
+function fileData(file) {
+  return new Promise((resolve,reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(Error('无法读取素材文件。'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function decodeImage(data) {
+  if (typeof data !== 'string' || !assetPattern.test(data)) throw Error('请选择 PNG、JPG、WebP 或 SVG。');
+  const image = new Image();
+  image.src = data;
+  try { await image.decode(); }
+  catch { throw Error('图片无法打开，请尝试重新导出素材。'); }
+  return image;
+}
+
+async function withStatus(fn) {
+  if (busy) return;
+  busy = true;
+  $('notice').textContent = '';
+  $('open').disabled = true;
+  $('layout').disabled = true;
+  $('export').disabled = true;
+  $('draft').disabled = true;
+  try { await fn(); }
+  catch (error) { $('notice').textContent = error.message; }
+  finally {
+    busy = false;
+    $('open').disabled = false;
+    $('layout').disabled = false;
+    $('draft').disabled = false;
+    render();
+  }
+}
+
+function box(x,y,w,h,r,fill,stroke) {
+  ctx.beginPath();
+  ctx.roundRect(x,y,w,h,r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+}
+
+function font(size,weight) { ctx.font = `${weight} ${size}px ${fontFamily}`; }
+
+function text(value,x,y,size,weight=700,align='center',color='#111111') {
+  font(size,weight);
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  ctx.fillText(value,x,y);
+}
+
+function wrap(value,width) {
+  const lines = [];
+  const segmenter = new Intl.Segmenter(undefined,{granularity:'word'});
+  const graphemes = new Intl.Segmenter(undefined,{granularity:'grapheme'});
+  for (const paragraph of value.split('\n')) {
+    let line = '';
+    for (const {segment} of segmenter.segment(paragraph)) {
+      const parts = ctx.measureText(segment).width > width
+        ? Array.from(graphemes.segment(segment), item => item.segment) : [segment];
+      for (const part of parts) {
+        if (line && ctx.measureText(line+part).width > width) {
+          lines.push(line.trimEnd());
+          line = '';
+        }
+        line = line ? line + part : part.trimStart();
+      }
+    }
+    lines.push(line.trimEnd());
+  }
+  return lines;
+}
+
+function block(value,x,y,width,size,min,maxLines,opts={}) {
+  const {align='center',color='#111111',weight=700,label='文字'} = opts;
+  if (!value) return;
+  let lines;
+  for (; size >= min; size -= 1) {
+    font(size,weight);
+    lines = wrap(value,width);
+    if (lines.length <= maxLines) break;
+  }
+  if (lines.length > maxLines) {
+    issues.push(label+'过长');
+    lines = lines.slice(0,maxLines);
+    let tail = Array.from(lines.at(-1));
+    while (tail.length && ctx.measureText(tail.join('')+'…').width > width) tail.pop();
+    lines[maxLines-1] = tail.join('')+'…';
+  }
+  size = Math.max(size,min);
+  const leading = size * 1.16;
+  lines.forEach((line,i) => text(line,x,y+(i-(lines.length-1)/2)*leading,size,weight,align,color));
+}
+
+function pill(value,x,y,width,size=34,min=24,fill=state.accent,color='#111111') {
+  if (!value) return;
+  font(size,800);
+  const w = Math.min(width,Math.max(90,ctx.measureText(value).width+36));
+  const h = size+21;
+  box(x-w/2,y-h/2,w,h,h/2,fill);
+  block(value,x,y,w-28,size,min,1,{weight:800,color,label:'重点标签'});
+}
+
+function image(key,x,y,w,h,placeholder) {
+  const asset = images[key];
+  if (!asset) {
+    if (!placeholder) return;
+    ctx.save();
+    ctx.setLineDash([5,5]);
+    box(x,y,w,h,14,'#edf3e9','#9da89a');
+    ctx.restore();
+    block(placeholder,x+w/2,y+h/2,w-12,Math.min(19,w/8),10,2,{color:'#49524a'});
+    return;
+  }
+  const scale = Math.min(w/asset.naturalWidth,h/asset.naturalHeight);
+  const dw = asset.naturalWidth*scale, dh = asset.naturalHeight*scale;
+  ctx.drawImage(asset,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+}
+
+function card(x,y,w,h,fill='#ffffff') { box(x,y,w,h,24,fill,'#dce3db'); }
+
+function grid() {
+  ctx.beginPath();
+  for (let x=0; x<1200; x+=44) { ctx.moveTo(x,0); ctx.lineTo(x,675); }
+  for (let y=0; y<675; y+=44) { ctx.moveTo(0,y); ctx.lineTo(1200,y); }
+  ctx.strokeStyle = '#31512d09';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+function heading(f,size,y) {
+  font(size,800);
+  const left = ctx.measureText(f.title).width;
+  const right = f.highlight ? ctx.measureText(f.highlight).width+36 : 0;
+  const total = left+right+(right ? 18 : 0);
+  if (total <= 1080 && !f.title.includes('\n')) {
+    text(f.title,600-total/2,y,size,800,'left');
+    if (right) pill(f.highlight,600+total/2-right/2,y,right+10,size,24);
+    return false;
+  }
+  block(f.title,600,y-19,1080,size,34,1,{label:'主标题',weight:800});
+  pill(f.highlight,600,y+34,920,33,24);
+  return true;
+}
+
+function drawPartner(f) {
+  heading(f,60,103);
+  card(264,278,380,230);
+  card(714,278,430,230);
+  image('logo',303,322,301,136,'Moss Logo');
+  image('partner',757,322,344,136,'合作方 Logo');
+  text('×',679,395,56,500);
+  image('mascot',45,222,226,270,'Moss 吉祥物');
+  block(f.footer,600,610,1080,24,18,1,{color:'#555d56',label:'页脚'});
+}
+
+function drawExplain(f) {
+  image('logo',470,35,260,64,'Moss Logo');
+  heading(f,46,140);
+  card(72,230,377,249,'#f0f9e7');
+  card(751,230,377,249);
+  block(f.left,260,313,329,43,30,2,{label:'左卡标题'});
+  block(f.leftBody,260,407,328,28,22,2,{weight:500,label:'左卡说明'});
+  block(f.right,940,313,329,43,30,2,{label:'右卡标题'});
+  block(f.rightBody,940,407,328,28,22,2,{weight:500,label:'右卡说明'});
+  image('mascot',465,212,270,282,'Moss 吉祥物');
+  if (f.leftFoot || f.rightFoot) {
+    card(72,515,1056,63);
+    box(599,531,2,31,0,'#dce3db');
+    block(f.leftFoot,336,547,480,23,19,2,{label:'左侧补充'});
+    block(f.rightFoot,864,547,480,23,19,2,{label:'右侧补充'});
+  }
+  block(f.footer,600,620,1080,24,18,1,{color:'#555d56',label:'页脚'});
+}
+
+function drawAma(f) {
+  image('logo',42,18,165,48,'Moss Logo');
+  box(40,78,1120,557,18,'#ffffff','#24552d');
+  box(41,120,1118,513,[0,0,17,17],'#f1f7ef');
+  box(41,120,480,513,[0,0,0,17],state.accent);
+  box(41,119,1118,2,0,'#24552d');
+  for (const x of [56,72,88]) box(x,94,9,9,4.5,'#b4c9b4');
+  block(f.title,68,171,425,46,33,1,{align:'left',label:'活动标题'});
+  block(f.topic,68,254,425,43,32,2,{align:'left',color:'#183c1d',label:'活动主题'});
+  box(68,321,425,43,9,'#111111');
+  block(f.time,280,343,401,24,16,1,{color:'#ffffff',label:'活动时间'});
+  image('mascot',250,375,251,235,'Moss 吉祥物');
+  const rows = guestRows();
+  if (rows.length > 6) issues.push('名单超过 6 行，请拆页');
+  const gap = Math.min(90,480 / Math.max(1,rows.length));
+  const showAvatars = rows.slice(0,6).some((_,i) => images['avatar'+i]);
+  rows.slice(0,6).forEach(([role,name,handle],i) => {
+    const y = 151+i*gap;
+    const hasAvatar = Boolean(images['avatar'+i]);
+    block(role,540,y+21,82,18,15,1,{align:'left',color:'#49524a',label:'名单角色'});
+    if (hasAvatar) image('avatar'+i,625,y-2,52,52);
+    const start = showAvatars ? 695 : 625;
+    block(name, start,y+11,1125-start,26,18,1,{align:'left',color:'#24552d',label:'名单姓名与身份'});
+    block(handle,start,y+39,1125-start,19,16,1,{align:'left',color:'#49524a',weight:500,label:'嘉宾账号'});
+  });
+}
+
+function drawFaq(f) {
+  image('logo',470,26,260,60,'Moss Logo');
+  block(f.title,600,144,1080,60,42,2,{label:'主问题',weight:800});
+  pill(f.highlight,600,245,1010,45,29);
+  card(55,300,386,284,'#f6f7f5');
+  card(759,300,386,284,'#f0f9e7');
+  block(f.left,248,366,338,39,29,1,{label:'左卡标题'});
+  block(f.right,952,366,338,39,29,1,{label:'右卡标题'});
+  pill(f.leftTag,248,433,338,29,20);
+  pill(f.rightTag,952,433,338,29,20);
+  block(f.leftBody,248,514,337,29,22,3,{label:'左卡说明'});
+  block(f.rightBody,952,514,337,29,22,3,{label:'右卡说明'});
+  image('mascot',455,302,290,287,'Moss 吉祥物');
+  block(f.footer,600,626,1080,24,18,1,{color:'#555d56',label:'页脚'});
+}
+
+const draw = {partner:drawPartner, explain:drawExplain, ama:drawAma, faq:drawFaq};
+
+function validate() {
+  const requiredAssets = assetSlots().filter(([key]) => !key.startsWith('avatar'));
+  for (const [key,label] of requiredAssets) if (!images[key]) issues.push('缺少'+label);
+  for (const [key,label,sample] of layouts[state.layout]) {
+    const value = state.fields[key].trim();
+    if (label.includes('可选')) continue;
+    if (!value) issues.push('填写'+label.split('，')[0]);
+    else if (['guests','time','topic'].includes(key) && value === sample) issues.push('替换'+label.split('，')[0]+'样例');
+  }
+  if (state.layout === 'ama' && guestRows().some(row => row.length !== 3 || row.some(part => !part))) {
+    issues.push('名单每行需包含角色、姓名与身份、账号');
+  }
+}
+
+function render(draft=false) {
+  issues = [];
+  const fallback = state.layout === 'faq' ? '#ffffff' : '#f5f9f0';
+  ctx.fillStyle = state.background === 'default' ? fallback : state.background;
+  ctx.fillRect(0,0,1200,675);
+  if (['partner','explain'].includes(state.layout)) grid();
+  draw[state.layout](state.fields);
+  validate();
+  if (draft) {
+    box(1012,617,167,39,9,'#111111');
+    text('草稿 · 待确认',1095,636,20,700,'center','#ffffff');
+  }
+  $('export').disabled = Boolean(issues.length || busy);
+  $('status').textContent = '1200 × 675 px' + (issues.length
+    ? ' · ' + Array.from(new Set(issues)).join(' · ')
+    : ' · 可导出，请核对本次文案和素材');
+}
+
+function download(blob,name) {
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.href = url;
+  link.download = name;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+
+function exportPng(draft) {
+  render(draft);
+  if (!draft && issues.length) return;
+  const name = 'moss-'+state.layout+(draft ? '-draft' : '')+'.png';
+  canvas.toBlob(blob => {
+    if (blob) download(blob,name);
+    else $('notice').textContent = 'PNG 导出失败，请检查图片素材后重试。';
+  },'image/png');
+  if (draft) render();
+}
+
+$('layout').addEventListener('change', event => {
+  state.layout = event.target.value;
+  state.fields = defaults(state.layout);
+  mountFields();
+  render();
+});
+$('accent').addEventListener('input', event => { state.accent = event.target.value; render(); });
+$('background').addEventListener('change', event => { state.background = event.target.value; render(); });
+$('zoom').addEventListener('click', () => {
+  const narrow = $('preview').classList.toggle('narrow');
+  $('zoom').setAttribute('aria-pressed',String(narrow));
+  $('zoom').textContent = narrow ? '恢复完整预览' : '手机宽度预览';
+});
+$('save').addEventListener('click', () => download(
+  new Blob([JSON.stringify({version:1,...state},null,2)],{type:'application/json'}),
+  'moss-'+state.layout+'.json'
+));
+$('open').addEventListener('click', () => $('project').click());
+$('project').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  await withStatus(async () => {
+    const imported = JSON.parse(await file.text());
+    if (!imported || imported.version !== 1 || !Object.hasOwn(layouts,imported.layout)) {
+      throw Error('请选择由本工具保存的项目 JSON。');
+    }
+    const fields = defaults(imported.layout);
+    for (const key of Object.keys(fields)) if (typeof imported.fields?.[key] === 'string') fields[key] = imported.fields[key];
+    const assets = {};
+    const decoded = {};
+    for (const [key,data] of entries(imported.assets || {})) {
+      if (!/^(logo|mascot|partner|avatar[0-5])$/.test(key)) continue;
+      decoded[key] = await decodeImage(data);
+      assets[key] = data;
+    }
+    state = {
+      layout:imported.layout, fields, assets,
+      accent:/^#[0-9a-f]{6}$/i.test(imported.accent) ? imported.accent : '#a2ff60',
+      background:['default','#ffffff','#f5f9f0'].includes(imported.background) ? imported.background : 'default'
+    };
+    images = decoded;
+    mountFields();
+  });
+});
+$('export').addEventListener('click', () => exportPng(false));
+$('draft').addEventListener('click', () => exportPng(true));
+mountFields();
+render();
+document.fonts.ready.then(() => render());
+</script>
+</body>
+</html>
