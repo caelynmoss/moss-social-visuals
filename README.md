@@ -2,13 +2,25 @@
 
 **[下载 Skill ZIP](https://github.com/caelynmoss/moss-social-visuals/blob/main/downloads/moss-social-visuals.zip?raw=true)**　·　[角色创作指南](references/mascot.md)　·　[字体与颜色](references/visual-system.md)　·　[五种构图](references/layouts.md)
 
-给 Agent 一句主题，它会先看参考图，沿用白底或浅苔底、品牌绿 `#A3FF66`、Inter 与 Noto Sans SC，再为内容设计 Moss 的新动作。默认交付 **16:9 横图，1920 × 1080 PNG** 和可编辑源文件，也支持 1200 × 675。
+给 Agent 一句主题，它会先看参考图，搭配官方横版 Logo、浅绿渐变或淡网格、品牌绿 `#A3FF66`、Inter 与 Noto Sans SC，再为内容设计 Moss 的新动作。默认交付 **16:9 横图，1920 × 1080 PNG** 和可编辑源文件，也支持 1200 × 675。
 
 ![日常互动示意图，Moss 拿着纸笔思考](references/examples/daily.png)
 
+## Logo 和背景
+
+官方 [Moss 横版 Logo](assets/moss_logo_black.svg) 已随包提供。Agent 和排版工具会自动加入，默认跟随版式。可以在编辑器中切换「Logo 位置」和「画布背景」，也可以直接把偏好告诉 Agent。
+
+| 海报 | Logo | 背景 |
+|---|---|---|
+| 日常动态 | 左上 | 浅绿渐变叠淡网格 |
+| 合作官宣 | 顶部居中 | 浅苔底淡网格 |
+| 机制说明 | 顶部居中 | 白底淡网格 |
+| X Space / AMA | 左上 | 浅绿渐变 |
+| FAQ | 顶部居中 | 浅绿渐变 |
+
 ## 给 Agent 一句话
 
-> 用 $moss-social-visuals 做一张中文社区互动图。标题是「你的第一个 Agent 会做什么？」让 Moss 趴在桌边，把小话筒递给读者。可以自由设计表情。
+> 用 $moss-social-visuals 做一张中文社区互动图。标题是「你的第一个 Agent 会做什么？」让 Moss 趴在桌边，把小话筒递给读者。自由设计表情，Logo 放左上，背景用浅绿渐变叠淡网格。
 
 > 用 $moss-social-visuals 做三张同系列英文图，分别用于 AMA 预告、开场和回顾。时间、嘉宾与头像见附件。字体、配色和署名位置统一，三张分别设计不同的角色动作。
 
@@ -21,8 +33,8 @@
 | Codex | `.agents/skills/moss-social-visuals/` | `$moss-social-visuals` |
 | Claude Code | `.claude/skills/moss-social-visuals/` | `/moss-social-visuals` |
 
-1. **给 Agent 参考图。** 有权限时读取团队的 Moss Brand Assets。也可将黑字版 Logo 放进 `assets/`，角色参考放进 `assets/brand/`，近期海报放进 `references/team/`。具体见 [素材清单](assets/README.md)。
-2. **描述今天的主题。** Agent 会重新看参考图、提取视觉规律，对照近期作品挑选动作。支持参考图生图的 Agent 可直接创作新角色，其他环境可使用已有素材或交付提示词。公开包提供五种 AI 示意姿态。缺少正式 Logo 或使用示意角色时输出带标记的草稿。
+1. **给 Agent 参考图。** 有权限时读取团队的 Moss Brand Assets。也可以把角色参考放进 `assets/brand/`，近期海报放进 `references/team/`。具体见 [素材清单](assets/README.md)。
+2. **描述今天的主题。** Agent 会重新看参考图、提取视觉规律，对照近期作品挑选动作。支持参考图生图的 Agent 可直接创作新角色，其他环境可使用已有素材或交付提示词。公开包提供五种 AI 示意姿态。使用示意角色时输出带标记的草稿。
 3. **需要改稿时**，在浏览器中打开 `poster-builder.html`，用「打开项目」载入交付的 JSON。编辑器提供 15 个动作灵感，可复制提示词并连同角色参考交给生图工具。载入新 PNG 后看手机预览，再导出。字体已打包，解压时请保留目录结构。
 
 ## 同一套风格，不同的动作

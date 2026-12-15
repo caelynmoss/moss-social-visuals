@@ -1,12 +1,16 @@
 # 素材与字体
 
-## 团队原件
+## 内置 Logo
 
-Agent 有团队云盘权限时，按名称查找 `Moss Brand Assets`。在 `Moss Mascot` 里按 [12 张原图索引](../references/mascot.md) 选参考，或将这一组文件放进本地 `assets/brand/`，保留原文件名。浅底海报用 `Moss Logo SVG` 中的 `moss_logo_black.svg`。核对是绿底图标搭配黑色字标，白字版在浅底上会看不清。授权环境无法取到这些文件时可随任务附图。
+[绿标黑字横版 SVG](moss_logo_black.svg) 适合本包的全部浅底海报。原始画板 767 × 207，图形与字标保持一体。脚本自动读取该文件，离线编辑器也内置了同一份 SVG。默认使用左上或顶部居中，上传替换版后可点「恢复内置 Logo」。团队需要指定别的正式版本时，可用 `assets.logo` 明确传入。
+
+## 团队角色参考
+
+Agent 有团队云盘权限时，按名称查找 `Moss Brand Assets`。在 `Moss Mascot` 里按 [12 张原图索引](../references/mascot.md) 选参考，或将这一组文件放进本地 `assets/brand/`，保留原文件名。授权环境无法取到这些文件时可随任务附图。
 
 ## 本次新角色
 
-先把新动作生成到项目工作目录，再通过 brief 的 `assets.mascot` 指定文件，或在排版工具中上传。推荐长边至少 900 px 的透明 PNG，检查轮廓和道具完整。附带的五张 `demo-*.png` 是 AI 绘制的示意图，脚本会标记为草稿。示例海报里的 MOSS 为排字示意。
+先把新动作生成到项目工作目录，再通过 brief 的 `assets.mascot` 指定文件，或在排版工具中上传。推荐长边至少 900 px 的透明 PNG，检查轮廓和道具完整。附带的五张 `demo-*.png` 是 AI 绘制的示意图，脚本会标记为草稿。示例已使用内置的官方 Logo。
 
 以下是脚本在本地 `assets/` 里能自动识别的文件名。明确传入的文件优先。无需给新角色套用这些名称。
 
@@ -19,7 +23,7 @@ Agent 有团队云盘权限时，按名称查找 `Moss Brand Assets`。在 `Moss
 | `mascot-mic.png` | X Space / AMA |
 | `mascot-listen.png` 或 `mascot-key.png` | 问答 |
 
-合作方 Logo 和嘉宾头像使用本次提供的版本。团队定稿可放在本地 `references/team/`。原件、活动资料和包含图片的项目 JSON 留在团队授权环境。
+合作方 Logo 和嘉宾头像使用本次提供的版本。团队定稿可放在本地 `references/team/`。角色原件、活动资料和包含图片的项目 JSON 留在团队授权环境。
 
 ## 随包字体
 

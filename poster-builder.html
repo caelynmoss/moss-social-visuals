@@ -57,6 +57,18 @@ summary { cursor:pointer; margin:12px 0 }
       <option value="ama">X Space／AMA</option>
       <option value="faq">FAQ</option>
     </select></label>
+    <label>Logo 位置<select id="logoPosition">
+      <option value="auto">跟随版式</option>
+      <option value="top-left">左上角</option>
+      <option value="top-center">顶部居中</option>
+    </select></label>
+    <label>画布背景<select id="background">
+      <option value="default">跟随版式</option>
+      <option value="white-grid">白底 · 淡网格</option>
+      <option value="mint-grid">浅苔底 · 淡网格</option>
+      <option value="gradient">浅绿渐变</option>
+      <option value="gradient-grid">浅绿渐变 · 淡网格</option>
+    </select></label>
     <div id="fields"></div>
     <details open>
       <summary>品牌素材</summary>
@@ -71,11 +83,6 @@ summary { cursor:pointer; margin:12px 0 }
     <details>
       <summary>配色</summary>
       <label>强调色<input id="accent" type="color" value="#a3ff66"></label>
-      <label>画布底色<select id="background">
-        <option value="default">跟随模板</option>
-        <option value="#ffffff">白色</option>
-        <option value="#f5f9f0">浅苔色</option>
-      </select></label>
     </details>
   </aside>
   <section id="preview" aria-label="海报预览">
@@ -151,7 +158,17 @@ const fontsReady = Promise.all([
 const assetPattern = /^data:image\/(?:png|jpeg|webp|svg\+xml);base64,/;
 const entries = Object.entries;
 const defaults = key => Object.fromEntries(layouts[key].map(([id,,value]) => [id,value]));
-let state = { layout:'daily', fields:defaults('daily'), width:1920, accent:'#a3ff66', background:'default', assets:{} };
+// Inline the supplied SVG so opening the HTML from disk keeps the canvas exportable.
+const builtinLogo = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzY3IiBoZWlnaHQ9IjIwNyIgdmlld0JveD0iMCAwIDc2NyAyMDciIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDYuODY3IiBoZWlnaHQ9IjIwNi44NjciIHJ4PSIyNCIgZmlsbD0iI0EzRkY2NiIvPgo8cGF0aCBkPSJNMTQ4LjYxMyA1MS4zMTNMMTY5LjI3MiAxMDIuMjk2TDE3Ni4xMDMgMTE4Ljg1MkwxNTEuMzc4IDExOS4wOEwxNDQuNDQyIDEwMi4yOTZMMTIyLjExOCAxNTcuMjAySDExMC43MjlMOTkuNTY2NCAxMjkuNzVMOTMuOTg1NCAxMTYuMDIzTDkyLjU5MDggMTEyLjU5MUw5MS44OTI2IDExMC44NzVMOTEuNzE4OCAxMTAuNDQ3SDExMi44NDVMMTM3LjExMyA1MS4zMTNIMTQ4LjYxM1oiIGZpbGw9ImJsYWNrIi8+CjxwYXRoIGQ9Ik05Mi40NTQ2IDUxLjMxNEwxMTMuMjYzIDEwMi4yOTdIODguMjUzNEw2NS43NjgxIDE1Ny4yMDNINTQuMjk1NEwzMS44MTAxIDEwMi4yOTdINTkuODM4NEw4MC44NzE2IDUxLjMxNEg5Mi40NTQ2WiIgZmlsbD0iYmxhY2siLz4KPHBhdGggZD0iTTcyMC42OCAxNjkuODU3QzcwNS45NjcgMTY5Ljg1NyA2OTQuMDU0IDE2Ni4zNDQgNjg0Ljk0MSAxNTkuMzE3QzY3NS45MzggMTUyLjI5IDY3MS4yMTcgMTQxLjg1OSA2NzAuNzc3IDEyOC4wMjRINjg5LjIyM0M2ODkuNTUzIDEzNy40NjcgNjkyLjYyNyAxNDQuMjIgNjk4LjQ0NiAxNDguMjgyQzcwNC4yNjUgMTUyLjIzNSA3MTEuNzg2IDE1NC4yMTEgNzIxLjAwOSAxNTQuMjExQzcyOS4wMjUgMTU0LjIxMSA3MzUuNDQ4IDE1Mi41NjQgNzQwLjI3OSAxNDkuMjdDNzQ1LjExIDE0NS45NzYgNzQ3LjUyNSAxNDEuMjU1IDc0Ny41MjUgMTM1LjEwNkM3NDcuNTI1IDEzMS43MDMgNzQ2LjcwMiAxMjguOTAzIDc0NS4wNTUgMTI2LjcwN0M3NDMuNDA4IDEyNC40MDEgNzQwLjMzNCAxMjIuMzE1IDczNS44MzIgMTIwLjQ0OEM3MzEuMzMgMTE4LjU4MiA3MjQuNzQzIDExNi43NyA3MTYuMDY5IDExNS4wMTRDNzAxLjU3NSAxMTIuMTU5IDY5MC45OCAxMDguMDk2IDY4NC4yODIgMTAyLjgyNkM2NzcuNjk1IDk3LjQ0NiA2NzQuNDAxIDg5LjU5NTUgNjc0LjQwMSA3OS4yNzQ2QzY3NC40MDEgNzIuOTA2NCA2NzYuMTU3IDY3LjMwNjggNjc5LjY3MSA2Mi40NzU3QzY4My4yOTQgNTcuNjQ0NiA2ODguMjkgNTMuOTExNiA2OTQuNjU4IDUxLjI3NjRDNzAxLjAyNiA0OC42NDEzIDcwOC4yNzMgNDcuMzIzNyA3MTYuMzk4IDQ3LjMyMzdDNzMxLjk4OSA0Ny4zMjM3IDc0My42ODIgNTAuODkyMSA3NTEuNDc4IDU4LjAyODlDNzU5LjM4MyA2NS4xNjU3IDc2My41MDEgNzQuNjYzMiA3NjMuODMgODYuNTIxMkg3NDUuNzE0Qzc0NS4xNjUgNzguNjE1OSA3NDIuNTMgNzIuNzQxNyA3MzcuODA4IDY4Ljg5ODhDNzMzLjE5NyA2NC45NDYxIDcyNi4wNiA2Mi45Njk4IDcxNi4zOTggNjIuOTY5OEM3MDkuNDgxIDYyLjk2OTggNzAzLjg4MSA2NC4zOTcyIDY5OS41OTkgNjcuMjUxOUM2OTUuNDI3IDcwLjEwNjYgNjkzLjM0MSA3NC4wMDQ0IDY5My4zNDEgNzguOTQ1MkM2OTMuMzQxIDgyLjU2ODUgNjk0LjA1NCA4NS41MzMxIDY5NS40ODIgODcuODM4OEM2OTYuOTA5IDkwLjAzNDcgNjk5LjcwOSA5Mi4wNjYgNzAzLjg4MSA5My45MzI1QzcwOC4xNjMgOTUuNjg5MyA3MTQuNTMxIDk3LjM5MTEgNzIyLjk4NiA5OS4wMzgxQzczNC4yOTUgMTAxLjM0NCA3NDMuMDc5IDEwNC4wODkgNzQ5LjMzNyAxMDcuMjczQzc1NS43MDUgMTEwLjQ1NyA3NjAuMTUyIDExNC4yNDUgNzYyLjY3NyAxMTguNjM3Qzc2NS4yMDMgMTIzLjAyOSA3NjYuNDY1IDEyOC4zNTQgNzY2LjQ2NSAxMzQuNjEyQzc2Ni40NjUgMTQxLjc0OSA3NjQuNTQ0IDE0OC4wMDggNzYwLjcwMSAxNTMuMzg4Qzc1Ni44NTggMTU4LjY1OCA3NTEuNDc4IDE2Mi43MiA3NDQuNTYxIDE2NS41NzVDNzM3LjY0NCAxNjguNDMgNzI5LjY4MyAxNjkuODU3IDcyMC42OCAxNjkuODU3WiIgZmlsbD0iYmxhY2siLz4KPHBhdGggZD0iTTYwOS4zODkgMTY5Ljg1N0M1OTQuNjc2IDE2OS44NTcgNTgyLjc2MyAxNjYuMzQ0IDU3My42NSAxNTkuMzE3QzU2NC42NDcgMTUyLjI5IDU1OS45MjYgMTQxLjg1OSA1NTkuNDg2IDEyOC4wMjRINTc3LjkzMkM1NzguMjYyIDEzNy40NjcgNTgxLjMzNiAxNDQuMjIgNTg3LjE1NSAxNDguMjgyQzU5Mi45NzQgMTUyLjIzNSA2MDAuNDk1IDE1NC4yMTEgNjA5LjcxOCAxNTQuMjExQzYxNy43MzQgMTU0LjIxMSA2MjQuMTU3IDE1Mi41NjQgNjI4Ljk4OCAxNDkuMjdDNjMzLjgxOSAxNDUuOTc2IDYzNi4yMzQgMTQxLjI1NSA2MzYuMjM0IDEzNS4xMDZDNjM2LjIzNCAxMzEuNzAzIDYzNS40MTEgMTI4LjkwMyA2MzMuNzY0IDEyNi43MDdDNjMyLjExNyAxMjQuNDAxIDYyOS4wNDMgMTIyLjMxNSA2MjQuNTQxIDEyMC40NDhDNjIwLjAzOSAxMTguNTgyIDYxMy40NTIgMTE2Ljc3IDYwNC43NzggMTE1LjAxNEM1OTAuMjg0IDExMi4xNTkgNTc5LjY4OSAxMDguMDk2IDU3Mi45OTEgMTAyLjgyNkM1NjYuNDA0IDk3LjQ0NiA1NjMuMTEgODkuNTk1NSA1NjMuMTEgNzkuMjc0NkM1NjMuMTEgNzIuOTA2NCA1NjQuODY2IDY3LjMwNjggNTY4LjM4IDYyLjQ3NTdDNTcyLjAwMyA1Ny42NDQ2IDU3Ni45OTkgNTMuOTExNiA1ODMuMzY3IDUxLjI3NjRDNTg5LjczNSA0OC42NDEzIDU5Ni45ODIgNDcuMzIzNyA2MDUuMTA3IDQ3LjMyMzdDNjIwLjY5OCA0Ny4zMjM3IDYzMi4zOTEgNTAuODkyMSA2NDAuMTg3IDU4LjAyODlDNjQ4LjA5MiA2NS4xNjU3IDY1Mi4yMSA3NC42NjMyIDY1Mi41MzkgODYuNTIxMkg2MzQuNDIzQzYzMy44NzQgNzguNjE1OSA2MzEuMjM5IDcyLjc0MTcgNjI2LjUxNyA2OC44OTg4QzYyMS45MDYgNjQuOTQ2MSA2MTQuNzY5IDYyLjk2OTggNjA1LjEwNyA2Mi45Njk4QzU5OC4xOSA2Mi45Njk4IDU5Mi41OSA2NC4zOTcyIDU4OC4zMDggNjcuMjUxOUM1ODQuMTM2IDcwLjEwNjYgNTgyLjA1IDc0LjAwNDQgNTgyLjA1IDc4Ljk0NTJDNTgyLjA1IDgyLjU2ODUgNTgyLjc2MyA4NS41MzMxIDU4NC4xOTEgODcuODM4OEM1ODUuNjE4IDkwLjAzNDcgNTg4LjQxOCA5Mi4wNjYgNTkyLjU5IDkzLjkzMjVDNTk2Ljg3MiA5NS42ODkzIDYwMy4yNCA5Ny4zOTExIDYxMS42OTUgOTkuMDM4MUM2MjMuMDA0IDEwMS4zNDQgNjMxLjc4OCAxMDQuMDg5IDYzOC4wNDYgMTA3LjI3M0M2NDQuNDE0IDExMC40NTcgNjQ4Ljg2MSAxMTQuMjQ1IDY1MS4zODYgMTE4LjYzN0M2NTMuOTEyIDEyMy4wMjkgNjU1LjE3NCAxMjguMzU0IDY1NS4xNzQgMTM0LjYxMkM2NTUuMTc0IDE0MS43NDkgNjUzLjI1MyAxNDguMDA4IDY0OS40MSAxNTMuMzg4QzY0NS41NjcgMTU4LjY1OCA2NDAuMTg3IDE2Mi43MiA2MzMuMjcgMTY1LjU3NUM2MjYuMzUzIDE2OC40MyA2MTguMzkyIDE2OS44NTcgNjA5LjM4OSAxNjkuODU3WiIgZmlsbD0iYmxhY2siLz4KPHBhdGggZD0iTTQ4NC43ODcgMTY5Ljg1N0M0NzIuNiAxNjkuODU3IDQ2Mi4xNjkgMTY3LjExMiA0NTMuNDk1IDE2MS42MjJDNDQ0LjgyMSAxNTYuMTMyIDQzOC4yODggMTQ4Ljc3NiA0MzMuODk2IDEzOS41NTNDNDI5LjUwNSAxMzAuMjIgNDI3LjMwOSAxMTkuOSA0MjcuMzA5IDEwOC41OUM0MjcuMzA5IDk3LjI4MTMgNDI5LjUwNSA4Ny4wMTUzIDQzMy44OTYgNzcuNzkyNEM0MzguMjg4IDY4LjQ1OTYgNDQ0LjgyMSA2MS4wNDgzIDQ1My40OTUgNTUuNTU4NUM0NjIuMTY5IDUwLjA2ODcgNDcyLjYgNDcuMzIzNyA0ODQuNzg3IDQ3LjMyMzdDNDk2Ljk3NSA0Ny4zMjM3IDUwNy40MDUgNTAuMDY4NyA1MTYuMDc5IDU1LjU1ODVDNTI0Ljg2MyA2MS4wNDgzIDUzMS40NTEgNjguNDU5NiA1MzUuODQzIDc3Ljc5MjRDNTQwLjIzNSA4Ny4wMTUzIDU0Mi40MzEgOTcuMjgxMyA1NDIuNDMxIDEwOC41OUM1NDIuNDMxIDExOS45IDU0MC4yMzUgMTMwLjIyIDUzNS44NDMgMTM5LjU1M0M1MzEuNDUxIDE0OC43NzYgNTI0Ljg2MyAxNTYuMTMyIDUxNi4wNzkgMTYxLjYyMkM1MDcuNDA1IDE2Ny4xMTIgNDk2Ljk3NSAxNjkuODU3IDQ4NC43ODcgMTY5Ljg1N1pNNDg0Ljc4NyAxNTMuMjIzQzQ5My4zNTEgMTUzLjIyMyA1MDAuNDg4IDE1MS4yNDcgNTA2LjE5OCAxNDcuMjk0QzUxMi4wMTcgMTQzLjM0MSA1MTYuMjk5IDEzOC4wMTYgNTE5LjA0NCAxMzEuMzE4QzUyMS44OTkgMTI0LjUxMSA1MjMuMzI2IDExNi45MzUgNTIzLjMyNiAxMDguNTlDNTIzLjMyNiAxMDAuMjQ2IDUyMS44OTkgOTIuNzI0OCA1MTkuMDQ0IDg2LjAyNzJDNTE2LjI5OSA3OS4yMTk3IDUxMi4wMTcgNzMuODM5NyA1MDYuMTk4IDY5Ljg4N0M1MDAuNDg4IDY1LjkzNDMgNDkzLjM1MSA2My45NTggNDg0Ljc4NyA2My45NThDNDc2LjMzMyA2My45NTggNDY5LjE5NiA2NS45MzQzIDQ2My4zNzcgNjkuODg3QzQ1Ny42NjcgNzMuODM5NyA0NTMuMzg1IDc5LjIxOTcgNDUwLjUzMSA4Ni4wMjcyQzQ0Ny43ODYgOTIuNzI0OCA0NDYuNDEzIDEwMC4yNDYgNDQ2LjQxMyAxMDguNTlDNDQ2LjQxMyAxMTYuOTM1IDQ0Ny43ODYgMTI0LjUxMSA0NTAuNTMxIDEzMS4zMThDNDUzLjM4NSAxMzguMDE2IDQ1Ny42NjcgMTQzLjM0MSA0NjMuMzc3IDE0Ny4yOTRDNDY5LjE5NiAxNTEuMjQ3IDQ3Ni4zMzMgMTUzLjIyMyA0ODQuNzg3IDE1My4yMjNaIiBmaWxsPSJibGFjayIvPgo8cGF0aCBkPSJNMjk5LjY2IDc2LjMyNjRWMTY3Ljg5N0gyODIuMDM3VjQ5LjMxNjRIMzA3LjIzNkwzNDMuMTM5IDE0Ni42NTFMMzc4Ljg3OCA0OS4zMTY0SDQwNC4yNDFWMTY3Ljg5N0gzODYuNDU0Vjc2LjMyNjRMMzUxLjIwOSAxNjcuODk3SDMzNC45MDRMMjk5LjY2IDc2LjMyNjRaIiBmaWxsPSJibGFjayIvPgo8L3N2Zz4K';
+const logoReady = decodeImage(builtinLogo);
+const presets = {
+  daily:   {position:'top-left',   backdrop:'gradient-grid', left:68, top:44, width:194},
+  partner: {position:'top-center', backdrop:'mint-grid',     left:60, top:30, width:192},
+  explain: {position:'top-center', backdrop:'white-grid',    left:72, top:32, width:204},
+  ama:     {position:'top-left',   backdrop:'gradient',      left:40, top:17, width:158},
+  faq:     {position:'top-center', backdrop:'gradient',      left:55, top:25, width:190}
+};
+let state = { layout:'daily', fields:defaults('daily'), width:1920, accent:'#a3ff66', background:'default', logoPosition:'auto', assets:{logo:builtinLogo} };
 let images = {};
 let issues = [];
 let busy = false;
@@ -201,6 +218,12 @@ function mountFields() {
   $('layout').value = state.layout;
   $('accent').value = state.accent;
   $('background').value = state.background;
+  $('logoPosition').value = state.logoPosition;
+  const preset = presets[state.layout];
+  for (const [id,value] of [['background',preset.backdrop], ['logoPosition',preset.position]]) {
+    const options = Array.from($(id).options);
+    options[0].textContent = '跟随版式 · '+options.find(option => option.value===value).textContent;
+  }
   $('fields').replaceChildren();
   for (const [key,label] of layouts[state.layout]) {
     const holder = document.createElement('label');
@@ -224,7 +247,8 @@ function mountAssets() {
   $('assets').replaceChildren();
   for (const [key, label] of assetSlots()) {
     const holder = document.createElement('label');
-    holder.textContent = label + (state.assets[key] ? ' · 已载入' : '');
+    const isBuiltin = key==='logo' && state.assets.logo===builtinLogo;
+    holder.textContent = label + (isBuiltin ? ' · 已内置，可替换' : state.assets[key] ? ' · 已载入' : '');
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/png,image/jpeg,image/webp,image/svg+xml,.svg';
@@ -244,12 +268,17 @@ function mountAssets() {
     });
     holder.append(input);
     $('assets').append(holder);
-    if (state.assets[key]) {
+    if (state.assets[key] && !isBuiltin) {
       const clear = document.createElement('button');
-      clear.textContent = '移除' + label.replace('（可选）','');
-      clear.addEventListener('click', () => {
-        delete state.assets[key];
-        delete images[key];
+      clear.textContent = key==='logo' ? '恢复内置 Logo' : '移除' + label.replace('（可选）','');
+      clear.addEventListener('click', async () => {
+        if (key==='logo') {
+          images.logo = await logoReady;
+          state.assets.logo = builtinLogo;
+        } else {
+          delete state.assets[key];
+          delete images[key];
+        }
         if (key === 'mascot') state.demoMascot = false;
         mountAssets();
         render();
@@ -404,10 +433,7 @@ function mascotBounds(asset) {
 function image(key,x,y,w,h,placeholder) {
   const asset = images[key];
   if (!asset) {
-    if (key === 'logo') {
-      text('MOSS',x+w/2,y+h/2,Math.min(w/3.8,h*0.82),800);
-      return;
-    }
+    if (key === 'logo') return;
     if (!placeholder) return;
     ctx.save();
     ctx.setLineDash([5,5]);
@@ -424,13 +450,41 @@ function image(key,x,y,w,h,placeholder) {
 
 function card(x,y,w,h,fill='#ffffff') { box(x,y,w,h,24,fill,'#dce3db'); }
 
-function grid() {
+function drawBackdrop() {
+  const style = state.background==='default' ? presets[state.layout].backdrop : state.background;
+  ctx.fillStyle = style==='mint-grid' ? '#f5f9f0' : '#ffffff';
+  ctx.fillRect(0,0,1200,675);
+  if (style.startsWith('gradient')) {
+    const wash = ctx.createLinearGradient(120,0,1060,675);
+    wash.addColorStop(0, '#fdfffb');
+    wash.addColorStop(.48, '#f7fdf3');
+    wash.addColorStop(1, '#e4fadf');
+    ctx.fillStyle = wash;
+    ctx.fillRect(0,0,1200,675);
+    const glow = (x,y,r,color) => {
+      const radial = ctx.createRadialGradient(x,y,0,x,y,r);
+      radial.addColorStop(0,color);
+      radial.addColorStop(1,color.slice(0,7)+'00');
+      ctx.fillStyle = radial;
+      ctx.fillRect(0,0,1200,675);
+    };
+    glow(1090,100,525,'#c9ffa775');
+    glow(45,690,470,'#d6ffb675');
+  }
+  if (!style.endsWith('grid')) return;
   ctx.beginPath();
-  for (let x=0; x<1200; x+=44) { ctx.moveTo(x,0); ctx.lineTo(x,675); }
-  for (let y=0; y<675; y+=44) { ctx.moveTo(0,y); ctx.lineTo(1200,y); }
-  ctx.strokeStyle = '#31512d09';
+  const step = style==='white-grid' ? 48 : 44;
+  for (let x=.5; x<1200; x+=step) { ctx.moveTo(x,0); ctx.lineTo(x,675); }
+  for (let y=.5; y<675; y+=step) { ctx.moveTo(0,y); ctx.lineTo(1200,y); }
+  ctx.strokeStyle = style==='white-grid' ? '#31512d11' : '#31512d0d';
   ctx.lineWidth = 1;
   ctx.stroke();
+}
+
+function drawBrand() {
+  const {position,left,top,width} = presets[state.layout];
+  const where = state.logoPosition==='auto' ? position : state.logoPosition;
+  image('logo',where==='top-left' ? left : (1200-width)/2,top,width,width*207/767);
 }
 
 function heading(f,size,y,weight) {
@@ -446,12 +500,11 @@ function heading(f,size,y,weight) {
     if (right) pill(f.highlight,600+total/2-right/2,y,right,size,24,state.accent,'#111111',true);
     return;
   }
-  block(f.title,600,compact?116:81,1080,compact?34:46,29,1,{label:'主标题',weight});
-  pill(f.highlight,600,compact?168:151,1040,compact?33:44,24,state.accent,'#111111',true);
+  block(f.title,600,compact?116:128,1080,compact?34:46,29,1,{label:'主标题',weight});
+  pill(f.highlight,600,compact?168:195,1040,compact?33:44,24,state.accent,'#111111',true);
 }
 
 function drawDaily(f) {
-  image('logo',68,54,194,58,'Moss Logo');
   const start = 68;
   const width = 568;
   const top = f.body ? 237 : 269;
@@ -468,18 +521,20 @@ function drawDaily(f) {
 }
 
 function drawPartner(f) {
-  heading(f,64,106,600);
-  card(264,278,380,230);
-  card(714,278,430,230);
-  image('logo',303,322,301,136,'Moss Logo');
-  image('partner',757,322,344,136,'合作方 Logo');
-  text('×',679,395,56,500);
-  image('mascot',24,205,278,290,'Moss 吉祥物');
+  heading(f,64,163,600);
+  image('mascot',176,242,336,336,'Moss 吉祥物');
+  text('×',574,409,64,500);
+  ctx.save();
+  ctx.shadowColor = '#25472010';
+  ctx.shadowBlur = 16*state.width/1200;
+  ctx.shadowOffsetY = 6*state.width/1200;
+  card(642,294,424,230);
+  ctx.restore();
+  image('partner',684,341,340,136,'合作方 Logo');
   block(f.footer,600,610,1080,24,18,1,{color:'#555d56',label:'页脚'});
 }
 
 function drawExplain(f) {
-  image('logo',470,32,260,56,'Moss Logo');
   heading(f,42,151,400);
   card(72,230,377,249,state.accent);
   card(751,230,377,249);
@@ -498,7 +553,6 @@ function drawExplain(f) {
 }
 
 function drawAma(f) {
-  image('logo',42,18,165,48,'Moss Logo');
   box(40,78,1120,557,18,'#ffffff','#24552d');
   box(41,120,1118,513,[0,0,17,17],'#f1f7ef');
   box(41,120,480,513,[0,0,0,17],state.accent);
@@ -526,7 +580,6 @@ function drawAma(f) {
 }
 
 function drawFaq(f) {
-  image('logo',470,26,260,60,'Moss Logo');
   font(42,800);
   const twoLines = ctx.measureText(f.title).width > 1080;
   block(f.title,600,148,1080,twoLines ? 44 : 60,36,twoLines ? 2 : 1,{label:'主问题',weight:800});
@@ -569,10 +622,8 @@ function render(draft=false) {
   }
   const scale = state.width/1200;
   ctx.setTransform(scale,0,0,scale,0,0);
-  const fallback = state.layout === 'faq' ? '#ffffff' : '#f5f9f0';
-  ctx.fillStyle = state.background === 'default' ? fallback : state.background;
-  ctx.fillRect(0,0,1200,675);
-  if (['daily','partner','explain'].includes(state.layout) && state.background !== '#ffffff') grid();
+  drawBackdrop();
+  drawBrand();
   draw[state.layout](state.fields);
   validate();
   if (draft) {
@@ -614,6 +665,7 @@ $('layout').addEventListener('change', event => {
 $('resolution').addEventListener('change', event => { state.width = Number(event.target.value); render(); });
 $('accent').addEventListener('input', event => { state.accent = event.target.value; render(); });
 $('background').addEventListener('change', event => { state.background = event.target.value; render(); });
+$('logoPosition').addEventListener('change', event => { state.logoPosition = event.target.value; render(); });
 $('zoom').addEventListener('click', () => {
   const narrow = $('preview').classList.toggle('narrow');
   $('zoom').setAttribute('aria-pressed',String(narrow));
@@ -631,19 +683,23 @@ async function loadProject(imported) {
   }
   const fields = defaults(imported.layout);
   for (const key of Object.keys(fields)) if (typeof imported.fields?.[key] === 'string') fields[key] = imported.fields[key];
-  const assets = {};
-  const decoded = {};
+  const assets = {logo:builtinLogo};
+  const decoded = {logo:await logoReady};
   for (const [key,data] of entries(imported.assets || {})) {
     if (!/^(logo|mascot|partner|avatar[0-5])$/.test(key)) continue;
+    if (key==='logo' && data===builtinLogo) continue;
     decoded[key] = await decodeImage(data);
     assets[key] = data;
   }
+  const background = imported.background==='#ffffff' ? 'white-grid'
+    : imported.background==='#f5f9f0' ? 'mint-grid' : imported.background;
   state = {
     layout:imported.layout, fields, assets,
     width:imported.width === 1920 ? 1920 : 1200,
     demoMascot:Boolean(imported.demoMascot && decoded.mascot),
     accent:/^#[0-9a-f]{6}$/i.test(imported.accent) ? imported.accent : '#a3ff66',
-    background:['default','#ffffff','#f5f9f0'].includes(imported.background) ? imported.background : 'default'
+    logoPosition:['top-left','top-center'].includes(imported.logoPosition) ? imported.logoPosition : 'auto',
+    background:['white-grid','mint-grid','gradient','gradient-grid'].includes(background) ? background : 'default'
   };
   images = decoded;
   mountFields();
@@ -659,7 +715,10 @@ $('export').addEventListener('click', () => exportPng(false));
 $('draft').addEventListener('click', () => exportPng(true));
 mountFields();
 render();
-fontsReady.then(() => render());
+Promise.all([fontsReady,logoReady]).then(([,logo]) => {
+  if (state.assets.logo===builtinLogo) images.logo=logo;
+  render();
+});
 </script>
 </body>
 </html>

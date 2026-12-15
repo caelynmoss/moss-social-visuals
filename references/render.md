@@ -8,7 +8,7 @@
 
 ## 用脚本从 JSON 生成成图
 
-脚本需要 Node.js、可由 Node 加载的 `playwright` 和 Chromium。系统已有 Chromium 时可通过环境变量 `CHROMIUM_PATH` 指向其可执行文件。排版工具和脚本读取包内 Inter 与 Noto Sans SC 两套可变字体，等待它们加载后测量文字。字体加载失败会提示检查文件。脚本仅从包内读取 HTML 和字体，无需远程服务。
+脚本需要 Node.js、可由 Node 加载的 `playwright` 和 Chromium。系统已有 Chromium 时可通过环境变量 `CHROMIUM_PATH` 指向其可执行文件。排版工具和脚本读取包内 Inter 与 Noto Sans SC 两套可变字体，等待它们加载后测量文字。字体加载失败会提示检查文件。脚本自动载入随包的官方横版 Logo，排版无需远程服务。
 
 简短的 `brief.json` 示例可以直接渲染。用户只给主题时，由 Agent 自行组织字段。
 
@@ -16,6 +16,8 @@
 {
   "layout": "daily",
   "width": 1920,
+  "logoPosition": "top-left",
+  "background": "gradient-grid",
   "fields": {
     "title": "你的第一个 Agent",
     "highlight": "会做什么？",
@@ -34,7 +36,16 @@ node scripts/render.cjs brief.json output/moss
 
 ### 字段
 
-`width` 可设为 1920 或 1200，默认 1920。高度固定为宽度的 9/16。可选 `background` 为 `#ffffff` 或 `#f5f9f0`，`accent` 为六位十六进制品牌色。默认采用浅色底和 `#A3FF66`。所有 `fields` 的值都用字符串。
+`width` 可设为 1920 或 1200，默认 1920。高度固定为宽度的 9/16。`accent` 为六位十六进制品牌色，默认为 `#A3FF66`。所有 `fields` 的值都用字符串。
+
+以下两个顶层字段可以省略，默认搭配见 [版式手册](layouts.md)。
+
+| 字段 | 可选值 |
+|---|---|
+| `logoPosition` | `auto` 跟随版式、`top-left` 左上、`top-center` 顶部居中 |
+| `background` | `default` 跟随版式、`white-grid` 白底淡网格、`mint-grid` 浅苔底淡网格、`gradient` 浅绿渐变、`gradient-grid` 渐变叠淡网格 |
+
+旧项目的 `#ffffff` 与 `#f5f9f0` 会分别载入白底淡网格和浅苔底淡网格。缺失 Logo 时自动补上内置版本，已有自定义 Logo 会保留。
 
 | layout | 必填 fields | 可选 fields |
 |---|---|---|
@@ -48,12 +59,11 @@ node scripts/render.cjs brief.json output/moss
 
 ### 素材
 
-脚本自动查找 [本地品牌文件](../assets/README.md)。如果素材在别处，在顶层加入 `assets` 对象，文件路径可相对 brief 所在目录或使用本机绝对路径。以下为合作图的素材字段。
+脚本自动查找 [本地品牌文件](../assets/README.md)。常规海报无需填写 `assets.logo`，仅在指定其他授权版本时传入。如果素材在别处，在顶层加入 `assets` 对象，文件路径可相对 brief 所在目录或使用本机绝对路径。以下为合作图的素材字段。
 
 ```json
 {
   "assets": {
-    "logo": "brand/moss_logo_black.svg",
     "mascot": "art/moss-bowing-with-hat.png",
     "partner": "campaign/partner.png"
   }

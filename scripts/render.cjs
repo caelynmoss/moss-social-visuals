@@ -25,7 +25,12 @@ async function prepare(brief, directory) {
   if (!Object.hasOwn(poses,layout)) throw Error('未知版式，请检查 layout。');
   if (![1200,1920].includes(width)) throw Error('width 需为 1920 或 1200，画布固定为 16:9。');
   if (!fields || typeof fields !== 'object') throw Error('请在 fields 中填写文案。');
-  const project = {version:1, layout, width, fields, assets:{}, background:brief.background, accent:brief.accent};
+  const {background='default',logoPosition='auto'} = brief;
+  if (!['default','white-grid','mint-grid','gradient','gradient-grid','#ffffff','#f5f9f0'].includes(background))
+    throw Error('请检查 background，可选择 white-grid、mint-grid、gradient 或 gradient-grid。');
+  if (!['auto','top-left','top-center'].includes(logoPosition))
+    throw Error('logoPosition 可选择 auto、top-left 或 top-center。');
+  const project = {version:1, layout, width, fields, assets:{}, background, logoPosition, accent:brief.accent};
   for (const [key,file] of Object.entries(assets)) {
     if (!/^(logo|mascot|partner|avatar[0-5])$/.test(key)) throw Error('未知素材字段 '+key);
     project.assets[key] = await getImage(path.resolve(directory,file));
@@ -57,7 +62,7 @@ async function openEditor(page) {
     return file ? route.fulfill(file) : route.abort();
   });
   await page.goto(base+'poster-builder.html');
-  await page.evaluate(() => fontsReady);
+  await page.evaluate(async () => { await Promise.all([fontsReady,logoReady]); });
 }
 
 async function render(project, prefix, draft) {
