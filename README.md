@@ -1,37 +1,41 @@
 # moss-social-visuals
 Moss Social Media Visuals
 
-运营团队可以用四套 1200 × 675 横图模板制作中英文海报。模板采用白底或浅色底、Moss 吉祥物和品牌绿色点缀。
+把今天的主题或文案发给 Agent。它会先读参考图，沿用 Moss 的白底或浅色底、黑色粗标题、局部亮绿和苔藓吉祥物，再按内容重新构图。默认交付 **16:9 横图，1920 × 1080 PNG** 和可编辑源文件，也支持 1200 × 675。
 
 **[下载 Moss 社媒视觉 Skill ZIP](https://github.com/caelynmoss/moss-social-visuals/blob/main/downloads/moss-social-visuals.zip?raw=true)**
 
-## 直接出图
+![日常互动示意图](references/examples/daily.png)
 
-1. 解压 ZIP，打开 `moss-social-visuals/poster-builder.html`。工具可以离线运行。
-2. 选择模板，填入本次文案，上传团队批准的 Moss Logo、透明底吉祥物和活动素材。
-3. 点击「手机宽度预览」检查小屏效果。缺少素材时可导出带标记的草稿。
-4. 点击「导出 PNG」生成横图。点击「保存项目」将文案和已上传的图片保存到 JSON 文件，下次点「打开项目」即可继续编辑。
+## 给 Agent 一句话
 
-| 模板 | 需要准备的内容 | 建议姿态 |
-|---|---|---|
-| 合作官宣 | 标题、强调词、合作方 Logo | 挥手或扶卡片 |
-| 机制说明 | 标题、两组要点和各自条件 | 跑步或做手势 |
-| X Space／AMA | 活动主题、日期、时间、时区和嘉宾名单 | 手持话筒 |
-| FAQ | 问题、一句话回答、两组对照说明 | 拿钥匙或自然站立 |
+> 用 $moss-social-visuals 做一张中文社区互动图。主题是「你的第一个 Agent 会做什么？」希望大家在评论区用一句话回答。
 
-## 安装为 Skill
+> 用 $moss-social-visuals 给这次 AMA 做一张英文预告图。时间、嘉宾和头像见附件，突出主题，保留时区。
 
-把解压后的 `moss-social-visuals/` 文件夹完整放入对应项目目录。
+Agent 每次调用都会重新参考包里的样图和本次提供的设计。它结合主题决定用大字、对照卡、名单或新构图。团队可以在本地 `references/team/` 放入新的定稿，用于后续风格校准。
+
+## 安装
+
+解压 ZIP，把整个 `moss-social-visuals/` 放入项目对应目录。支持直接上传 Skill 的工具可导入 ZIP。
 
 | 工具 | 安装位置 | 调用方式 |
 |---|---|---|
 | Codex | `.agents/skills/moss-social-visuals/` | `$moss-social-visuals` |
 | Claude Code | `.claude/skills/moss-social-visuals/` | `/moss-social-visuals` |
 
-> 用 $moss-social-visuals 做一张中文 AMA 海报。文案、时区和嘉宾信息以附件为准，用我提供的 Logo 和话筒吉祥物。请给我 PNG 和可编辑项目。
+首次使用时将团队的正式 Logo 和透明底吉祥物放进本地 `assets/`，后续可重复调用。也可随任务附上素材。公开包提供两种 AI 生成的示意姿态，缺正式素材时脚本会先出带标记的草稿。平面色值和字号依据运营样图整理，待设计师源文件校准。[素材命名与用法](assets/README.md)
 
-## 视觉规范
+## 参考图库
 
-色值与字级取自四张运营参考图的视觉特征，待设计稿校准。品牌 Logo 与吉祥物原件由团队提供。
+| 合作官宣 | 机制说明 |
+|---|---|
+| ![合作官宣](references/examples/partner.png) | ![机制说明](references/examples/explain.png) |
+| **X Space / AMA** | **FAQ** |
+| ![AMA](references/examples/ama.png) | ![FAQ](references/examples/faq.png) |
 
-[Skill 工作流程](SKILL.md) · [配色与排版](references/visual-system.md) · [版式手册](references/layouts.md) · [素材清单](assets/README.md)
+## 修改和导出
+
+浏览器打开 `poster-builder.html`，用「打开项目」载入 Agent 生成的项目 JSON，或直接选版式制作。检查手机宽度预览后导出 PNG。项目 JSON 含上传的素材，可在本地继续编辑。
+
+[Skill 工作流程](SKILL.md) · [配色与角色规范](references/visual-system.md) · [看图与构图](references/layouts.md) · [Agent 渲染方式](references/render.md)

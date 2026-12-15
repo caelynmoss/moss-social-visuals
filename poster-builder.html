@@ -41,7 +41,12 @@ summary { cursor:pointer; margin:12px 0 }
 </header>
 <main>
   <aside>
+    <label>画布 · 16:9 横图<select id="resolution">
+      <option value="1920">1920 × 1080 px</option>
+      <option value="1200">1200 × 675 px</option>
+    </select></label>
     <label>版式<select id="layout">
+      <option value="daily">日常动态</option>
       <option value="partner">合作官宣</option>
       <option value="explain">机制说明</option>
       <option value="ama">X Space／AMA</option>
@@ -64,7 +69,7 @@ summary { cursor:pointer; margin:12px 0 }
     </details>
   </aside>
   <section id="preview" aria-label="海报预览">
-    <canvas id="poster" width="1200" height="675"></canvas>
+    <canvas id="poster" width="1920" height="1080"></canvas>
     <p id="status" class="status" role="status"></p>
     <p id="notice" class="status" role="status"></p>
     <div class="actions" style="margin-top:10px">
@@ -75,6 +80,12 @@ summary { cursor:pointer; margin:12px 0 }
 </main>
 <script>
 const layouts = {
+  daily: [
+    ['title','主标题','下一场 AMA'],
+    ['highlight','亮绿重点','你来提问'],
+    ['body','补充说明（可选）','把你最想问的问题留在评论区。'],
+    ['footer','页脚（可选）','']
+  ],
   partner: [
     ['title','标题','MOSS ECOSYSTEM'],
     ['highlight','强调词','PARTNER'],
@@ -117,7 +128,7 @@ const fontFamily = 'Inter, "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei"
 const assetPattern = /^data:image\/(?:png|jpeg|webp|svg\+xml);base64,/;
 const entries = Object.entries;
 const defaults = key => Object.fromEntries(layouts[key].map(([id,,value]) => [id,value]));
-let state = { layout:'partner', fields:defaults('partner'), accent:'#a2ff60', background:'default', assets:{} };
+let state = { layout:'daily', fields:defaults('daily'), width:1920, accent:'#a2ff60', background:'default', assets:{} };
 let images = {};
 let issues = [];
 let busy = false;
@@ -137,6 +148,7 @@ function assetSlots() {
 }
 
 function mountFields() {
+  $('resolution').value = String(state.width);
   $('layout').value = state.layout;
   $('accent').value = state.accent;
   $('background').value = state.background;
@@ -177,6 +189,7 @@ function mountAssets() {
         const image = await decodeImage(data);
         state.assets[key] = data;
         images[key] = image;
+        if (key === 'mascot') state.demoMascot = ['demo-mic.png','demo-mascot.png'].includes(file.name);
         mountAssets();
       });
     });
@@ -188,6 +201,7 @@ function mountAssets() {
       clear.addEventListener('click', () => {
         delete state.assets[key];
         delete images[key];
+        if (key === 'mascot') state.demoMascot = false;
         mountAssets();
         render();
       });
@@ -307,6 +321,10 @@ function pill(value,x,y,width,size=34,min=24,fill=state.accent,color='#111111') 
 function image(key,x,y,w,h,placeholder) {
   const asset = images[key];
   if (!asset) {
+    if (key === 'logo') {
+      text('MOSS',x+w/2,y+h/2,Math.min(w/3.8,h*0.82),800);
+      return;
+    }
     if (!placeholder) return;
     ctx.save();
     ctx.setLineDash([5,5]);
@@ -341,9 +359,26 @@ function heading(f,size,y) {
     if (right) pill(f.highlight,600+total/2-right/2,y,right+10,size,24);
     return false;
   }
-  block(f.title,600,y-19,1080,size,34,1,{label:'主标题',weight:800});
-  pill(f.highlight,600,y+34,920,33,24);
+  block(f.title,600,y-12,1080,Math.min(size,46),32,1,{label:'主标题',weight:800});
+  pill(f.highlight,600,y+43,1040,32,24);
   return true;
+}
+
+function drawDaily(f) {
+  image('logo',68,54,194,58,'Moss Logo');
+  const start = 68;
+  const width = 568;
+  const top = f.body ? 237 : 269;
+  block(f.title,start,top,width,78,42,1,{align:'left',weight:800,label:'主标题'});
+  font(78,800);
+  const band = Math.min(width,ctx.measureText(f.highlight).width+44);
+  if (f.highlight) {
+    box(start,top+65,band,109,22,state.accent);
+    block(f.highlight,start+band/2,top+119,band-34,78,40,1,{weight:800,label:'亮绿重点'});
+  }
+  block(f.body,start,top+253,width,30,24,2,{align:'left',weight:500,label:'补充说明'});
+  block(f.footer,start,608,width,24,18,1,{align:'left',color:'#555d56',label:'页脚'});
+  image('mascot',644,80,532,532,'Moss 吉祥物');
 }
 
 function drawPartner(f) {
@@ -353,20 +388,20 @@ function drawPartner(f) {
   image('logo',303,322,301,136,'Moss Logo');
   image('partner',757,322,344,136,'合作方 Logo');
   text('×',679,395,56,500);
-  image('mascot',45,222,226,270,'Moss 吉祥物');
+  image('mascot',6,205,296,296,'Moss 吉祥物');
   block(f.footer,600,610,1080,24,18,1,{color:'#555d56',label:'页脚'});
 }
 
 function drawExplain(f) {
   image('logo',470,35,260,64,'Moss Logo');
   heading(f,46,140);
-  card(72,230,377,249,'#f0f9e7');
+  card(72,230,377,249,state.accent);
   card(751,230,377,249);
   block(f.left,260,313,329,43,30,2,{label:'左卡标题'});
   block(f.leftBody,260,407,328,28,22,2,{weight:500,label:'左卡说明'});
   block(f.right,940,313,329,43,30,2,{label:'右卡标题'});
   block(f.rightBody,940,407,328,28,22,2,{weight:500,label:'右卡说明'});
-  image('mascot',465,212,270,282,'Moss 吉祥物');
+  image('mascot',445,207,310,294,'Moss 吉祥物');
   if (f.leftFoot || f.rightFoot) {
     card(72,515,1056,63);
     box(599,531,2,31,0,'#dce3db');
@@ -390,10 +425,11 @@ function drawAma(f) {
   image('mascot',250,375,251,235,'Moss 吉祥物');
   const rows = guestRows();
   if (rows.length > 6) issues.push('名单超过 6 行，请拆页');
-  const gap = Math.min(90,480 / Math.max(1,rows.length));
+  const gap = Math.min(123,480 / Math.max(1,rows.length));
+  const firstRow = 353 - (Math.min(6,rows.length)-1)*gap/2;
   const showAvatars = rows.slice(0,6).some((_,i) => images['avatar'+i]);
   rows.slice(0,6).forEach(([role,name,handle],i) => {
-    const y = 151+i*gap;
+    const y = firstRow+i*gap;
     const hasAvatar = Boolean(images['avatar'+i]);
     block(role,540,y+21,82,18,15,1,{align:'left',color:'#49524a',label:'名单角色'});
     if (hasAvatar) image('avatar'+i,625,y-2,52,52);
@@ -405,7 +441,9 @@ function drawAma(f) {
 
 function drawFaq(f) {
   image('logo',470,26,260,60,'Moss Logo');
-  block(f.title,600,144,1080,60,42,2,{label:'主问题',weight:800});
+  font(42,800);
+  const twoLines = ctx.measureText(f.title).width > 1080;
+  block(f.title,600,148,1080,twoLines ? 44 : 60,36,twoLines ? 2 : 1,{label:'主问题',weight:800});
   pill(f.highlight,600,245,1010,45,29);
   card(55,300,386,284,'#f6f7f5');
   card(759,300,386,284,'#f0f9e7');
@@ -415,15 +453,16 @@ function drawFaq(f) {
   pill(f.rightTag,952,433,338,29,20);
   block(f.leftBody,248,514,337,29,22,3,{label:'左卡说明'});
   block(f.rightBody,952,514,337,29,22,3,{label:'右卡说明'});
-  image('mascot',455,302,290,287,'Moss 吉祥物');
+  image('mascot',434,285,332,315,'Moss 吉祥物');
   block(f.footer,600,626,1080,24,18,1,{color:'#555d56',label:'页脚'});
 }
 
-const draw = {partner:drawPartner, explain:drawExplain, ama:drawAma, faq:drawFaq};
+const draw = {daily:drawDaily, partner:drawPartner, explain:drawExplain, ama:drawAma, faq:drawFaq};
 
 function validate() {
   const requiredAssets = assetSlots().filter(([key]) => !key.startsWith('avatar'));
   for (const [key,label] of requiredAssets) if (!images[key]) issues.push('缺少'+label);
+  if (state.demoMascot) issues.push('示意角色，请替换为正式素材');
   for (const [key,label,sample] of layouts[state.layout]) {
     const value = state.fields[key].trim();
     if (label.includes('可选')) continue;
@@ -437,10 +476,16 @@ function validate() {
 
 function render(draft=false) {
   issues = [];
+  if (canvas.width !== state.width) {
+    canvas.width = state.width;
+    canvas.height = state.width*9/16;
+  }
+  const scale = state.width/1200;
+  ctx.setTransform(scale,0,0,scale,0,0);
   const fallback = state.layout === 'faq' ? '#ffffff' : '#f5f9f0';
   ctx.fillStyle = state.background === 'default' ? fallback : state.background;
   ctx.fillRect(0,0,1200,675);
-  if (['partner','explain'].includes(state.layout)) grid();
+  if (['daily','partner','explain'].includes(state.layout) && state.background !== '#ffffff') grid();
   draw[state.layout](state.fields);
   validate();
   if (draft) {
@@ -448,7 +493,7 @@ function render(draft=false) {
     text('草稿 · 待确认',1095,636,20,700,'center','#ffffff');
   }
   $('export').disabled = Boolean(issues.length || busy);
-  $('status').textContent = '1200 × 675 px' + (issues.length
+  $('status').textContent = '16:9 · '+canvas.width+' × '+canvas.height+' px' + (issues.length
     ? ' · ' + Array.from(new Set(issues)).join(' · ')
     : ' · 可导出，请核对本次文案和素材');
 }
@@ -479,6 +524,7 @@ $('layout').addEventListener('change', event => {
   mountFields();
   render();
 });
+$('resolution').addEventListener('change', event => { state.width = Number(event.target.value); render(); });
 $('accent').addEventListener('input', event => { state.accent = event.target.value; render(); });
 $('background').addEventListener('change', event => { state.background = event.target.value; render(); });
 $('zoom').addEventListener('click', () => {
@@ -491,32 +537,35 @@ $('save').addEventListener('click', () => download(
   'moss-'+state.layout+'.json'
 ));
 $('open').addEventListener('click', () => $('project').click());
+async function loadProject(imported) {
+  if (!imported || imported.version !== 1 || !Object.hasOwn(layouts,imported.layout)) {
+    throw Error('请选择由本工具保存的项目 JSON。');
+  }
+  const fields = defaults(imported.layout);
+  for (const key of Object.keys(fields)) if (typeof imported.fields?.[key] === 'string') fields[key] = imported.fields[key];
+  const assets = {};
+  const decoded = {};
+  for (const [key,data] of entries(imported.assets || {})) {
+    if (!/^(logo|mascot|partner|avatar[0-5])$/.test(key)) continue;
+    decoded[key] = await decodeImage(data);
+    assets[key] = data;
+  }
+  state = {
+    layout:imported.layout, fields, assets,
+    width:imported.width === 1920 ? 1920 : 1200,
+    demoMascot:Boolean(imported.demoMascot && decoded.mascot),
+    accent:/^#[0-9a-f]{6}$/i.test(imported.accent) ? imported.accent : '#a2ff60',
+    background:['default','#ffffff','#f5f9f0'].includes(imported.background) ? imported.background : 'default'
+  };
+  images = decoded;
+  mountFields();
+  render();
+}
 $('project').addEventListener('change', async event => {
   const file = event.target.files[0];
   event.target.value = '';
   if (!file) return;
-  await withStatus(async () => {
-    const imported = JSON.parse(await file.text());
-    if (!imported || imported.version !== 1 || !Object.hasOwn(layouts,imported.layout)) {
-      throw Error('请选择由本工具保存的项目 JSON。');
-    }
-    const fields = defaults(imported.layout);
-    for (const key of Object.keys(fields)) if (typeof imported.fields?.[key] === 'string') fields[key] = imported.fields[key];
-    const assets = {};
-    const decoded = {};
-    for (const [key,data] of entries(imported.assets || {})) {
-      if (!/^(logo|mascot|partner|avatar[0-5])$/.test(key)) continue;
-      decoded[key] = await decodeImage(data);
-      assets[key] = data;
-    }
-    state = {
-      layout:imported.layout, fields, assets,
-      accent:/^#[0-9a-f]{6}$/i.test(imported.accent) ? imported.accent : '#a2ff60',
-      background:['default','#ffffff','#f5f9f0'].includes(imported.background) ? imported.background : 'default'
-    };
-    images = decoded;
-    mountFields();
-  });
+  await withStatus(async () => loadProject(JSON.parse(await file.text())));
 });
 $('export').addEventListener('click', () => exportPng(false));
 $('draft').addEventListener('click', () => exportPng(true));
