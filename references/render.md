@@ -2,9 +2,13 @@
 
 从 Skill 根目录定位资源，用当前任务的工作目录保存文案和成图。先按 [版式手册](layouts.md) 看参考图，提取新文案，再决定用脚本、可视化工具或自由排版。
 
+## 先准备角色，再排版
+
+按 [角色指南](mascot.md) 选择参考并设计动作。Agent 有生图能力时，先用参考图生成本次角色，保存透明 PNG。下方脚本负责排版、检查和导出。脚本不会自行生成插画。用同一版式连续出图时，在每份 brief 中分别传入角色路径。
+
 ## 用脚本从 JSON 生成成图
 
-脚本需要 Node.js、可由 Node 加载的 `playwright` 和 Chromium。系统已有 Chromium 时可通过环境变量 `CHROMIUM_PATH` 指向其可执行文件。中文环境需有中文黑体。脚本使用本地浏览器引擎和同包的 HTML，无需远程服务。
+脚本需要 Node.js、可由 Node 加载的 `playwright` 和 Chromium。系统已有 Chromium 时可通过环境变量 `CHROMIUM_PATH` 指向其可执行文件。排版工具和脚本读取包内 Inter 与 Noto Sans SC 两套可变字体，等待它们加载后测量文字。字体加载失败会提示检查文件。脚本仅从包内读取 HTML 和字体，无需远程服务。
 
 简短的 `brief.json` 示例可以直接渲染。用户只给主题时，由 Agent 自行组织字段。
 
@@ -30,7 +34,7 @@ node scripts/render.cjs brief.json output/moss
 
 ### 字段
 
-`width` 可设为 1920 或 1200，默认 1920。高度固定为宽度的 9/16。可选 `background` 为 `#ffffff` 或 `#f5f9f0`，`accent` 为六位十六进制品牌色。默认采用浅色底和 `#A2FF60`。所有 `fields` 的值都用字符串。
+`width` 可设为 1920 或 1200，默认 1920。高度固定为宽度的 9/16。可选 `background` 为 `#ffffff` 或 `#f5f9f0`，`accent` 为六位十六进制品牌色。默认采用浅色底和 `#A3FF66`。所有 `fields` 的值都用字符串。
 
 | layout | 必填 fields | 可选 fields |
 |---|---|---|
@@ -44,13 +48,13 @@ node scripts/render.cjs brief.json output/moss
 
 ### 素材
 
-脚本自动查找 [本地品牌文件](../assets/README.md)。如果素材在别处，在顶层加入 `assets` 对象，文件路径可相对 brief 所在目录或使用本机绝对路径。例如：
+脚本自动查找 [本地品牌文件](../assets/README.md)。如果素材在别处，在顶层加入 `assets` 对象，文件路径可相对 brief 所在目录或使用本机绝对路径。以下为合作图的素材字段。
 
 ```json
 {
   "assets": {
-    "logo": "brand/moss-logo.svg",
-    "mascot": "brand/mascot-wave.png",
+    "logo": "brand/moss_logo_black.svg",
+    "mascot": "art/moss-bowing-with-hat.png",
     "partner": "campaign/partner.png"
   }
 }
@@ -60,6 +64,6 @@ node scripts/render.cjs brief.json output/moss
 
 ## 其他可用方式
 
-- 可操作浏览器时，打开 `poster-builder.html`，选择 16:9 分辨率和版式，用本次文案替换所有示例。上传本地素材，检查预览，导出 PNG 和项目。
+- 可操作浏览器时，打开 `poster-builder.html`，选择 16:9 分辨率和版式，用本次文案替换所有示例。可以在「给 Moss 设计新动作」下点「换个灵感」，复制提示词并附上两张角色图交给生图工具。将新 PNG 载入吉祥物栏，检查手机预览后导出图片和项目。切换版式将重置文案、保留已载入的素材。
 - 新结构或不具备脚本运行条件时，使用可用的设计或生图工具。附所选参考图，说明浅底、绿块位置、黑字层级和角色动作。精确文案、Logo 和嘉宾信息用可编辑图层排版。按 16:9 导出，检查成图。
 - 只有文本能力时，给出完整标题、文案、角色与素材需求、配色、构图和可运行的 brief。明确实际交付的文件和待完成的出图环节。

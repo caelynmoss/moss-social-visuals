@@ -1,16 +1,31 @@
-# Moss 素材使用
+# 素材与字体
 
-`demo-mascot.png` 和 `demo-mic.png` 是根据运营图风格生成的透明示意角色，用于学习轮廓、质感、姿态和制作草稿。样图里的 MOSS 为文字排版示意。正式出图用团队提供的 Logo 和吉祥物原件。
+## 团队原件
 
-在安装后的本地 `assets/` 目录按下表放好素材，渲染脚本会按版式查找。也可以在 brief 中直接传文件路径，优先使用本次指定文件。
+Agent 有团队云盘权限时，按名称查找 `Moss Brand Assets`。在 `Moss Mascot` 里按 [12 张原图索引](../references/mascot.md) 选参考，或将这一组文件放进本地 `assets/brand/`，保留原文件名。浅底海报用 `Moss Logo SVG` 中的 `moss_logo_black.svg`。核对是绿底图标搭配黑色字标，白字版在浅底上会看不清。授权环境无法取到这些文件时可随任务附图。
 
-| 本地文件名 | 用途 |
+## 本次新角色
+
+先把新动作生成到项目工作目录，再通过 brief 的 `assets.mascot` 指定文件，或在排版工具中上传。推荐长边至少 900 px 的透明 PNG，检查轮廓和道具完整。附带的五张 `demo-*.png` 是 AI 绘制的示意图，脚本会标记为草稿。示例海报里的 MOSS 为排字示意。
+
+以下是脚本在本地 `assets/` 里能自动识别的文件名。明确传入的文件优先。无需给新角色套用这些名称。
+
+| 本地文件名 | 自动使用场景 |
 |---|---|
-| `moss-logo.svg` 或 `moss-logo.png` | 官方图标与字标组合 |
-| `mascot-neutral.png` | 日常动态，也是其他姿态缺失时的通用角色 |
+| `moss_logo_black.svg` 或 `moss_logo_black.png` | 浅底官方组合，也支持 `moss-logo.svg` 或 `moss-logo.png` |
+| `mascot-think.png` 或 `mascot-neutral.png` | 日常动态 |
 | `mascot-wave.png` | 合作官宣 |
 | `mascot-run.png` | 机制说明 |
 | `mascot-mic.png` | X Space / AMA |
-| `mascot-key.png` | 问答 |
+| `mascot-listen.png` 或 `mascot-key.png` | 问答 |
 
-建议使用长边至少 900 px 的透明角色图。合作方 Logo 和嘉宾头像仅使用本次提供的版本。按项目需要在本地 `references/team/` 放入经确认的运营成图，供后续 Agent 读取。团队原件、活动资料和包含图片的项目 JSON 留在团队本地，公开下载包只含演示内容。
+合作方 Logo 和嘉宾头像使用本次提供的版本。团队定稿可放在本地 `references/team/`。原件、活动资料和包含图片的项目 JSON 留在团队授权环境。
+
+## 随包字体
+
+两份完整可变字体取自 Google Fonts，转为 WOFF2 随包分发，支持 100–900 字重。内部排版别名为 MossLatin 和 MossSC。浏览器与脚本共用，无需联网加载。外部设计工具可按同名字族安装。
+
+| 用途 | 字体来源 | 包内文件 | 许可 |
+|---|---|---|---|
+| 英文与数字 | [Inter](https://github.com/google/fonts/tree/main/ofl/inter) | [Inter.woff2](fonts/Inter.woff2) | [SIL OFL 1.1](fonts/Inter-OFL.txt) |
+| 中文 | [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) | [NotoSansSC.woff2](fonts/NotoSansSC.woff2) | [SIL OFL 1.1](fonts/NotoSansSC-OFL.txt) |

@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moss 海报制作</title>
 <style>
-:root { color-scheme: light; font-family: Inter,"Noto Sans SC","Noto Sans CJK SC",sans-serif; color:#111; background:#f5f9f0 }
+@font-face { font-family:MossLatin; src:url("assets/fonts/Inter.woff2") format("woff2"); font-weight:100 900; font-style:normal }
+@font-face { font-family:MossSC; src:url("assets/fonts/NotoSansSC.woff2") format("woff2"); font-weight:100 900; font-style:normal }
+:root { color-scheme: light; font-family:MossLatin,MossSC,sans-serif; color:#111; background:#f5f9f0 }
 * { box-sizing:border-box }
 body { margin:0 auto; max-width:1510px; padding:24px }
 header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:20px }
@@ -18,8 +20,11 @@ input:not([type=file]), select, textarea { display:block; width:100%; margin-top
 input[type=file] { display:block; width:100%; margin-top:5px; font-weight:400 }
 input[type=color] { height:38px }
 textarea { resize:vertical }
+#pose { font-size:13px; line-height:1.6; padding:12px; background:#f5f9f0; border-radius:10px; margin:12px 0 }
+#pose p { margin:6px 0 10px }
+#pose button { font-size:13px; padding:5px 10px }
 button { font:inherit; font-size:14px; cursor:pointer; border:1px solid #dce3db; border-radius:10px; padding:9px 13px; background:white; color:#111 }
-button.primary { background:#a2ff60; border-color:#a2ff60; font-weight:750 }
+button.primary { background:#a3ff66; border-color:#a3ff66; font-weight:750 }
 button:disabled { opacity:.48; cursor:default }
 canvas { display:block; width:100%; height:auto; border:1px solid #dce3db; border-radius:10px }
 section.narrow canvas { max-width:360px; margin:auto }
@@ -55,12 +60,17 @@ summary { cursor:pointer; margin:12px 0 }
     <div id="fields"></div>
     <details open>
       <summary>品牌素材</summary>
+      <div id="pose"><strong>给 Moss 设计新动作</strong>
+        <p id="idea"></p>
+        <button type="button" id="nextIdea">换个灵感</button>
+        <button type="button" id="prompt">复制生图提示词</button>
+      </div>
       <div id="assets"></div>
       <p id="assetState" class="status"></p>
     </details>
     <details>
       <summary>配色</summary>
-      <label>强调色<input id="accent" type="color" value="#a2ff60"></label>
+      <label>强调色<input id="accent" type="color" value="#a3ff66"></label>
       <label>画布底色<select id="background">
         <option value="default">跟随模板</option>
         <option value="#ffffff">白色</option>
@@ -70,6 +80,7 @@ summary { cursor:pointer; margin:12px 0 }
   </aside>
   <section id="preview" aria-label="海报预览">
     <canvas id="poster" width="1920" height="1080"></canvas>
+    <p id="fontState" class="status" role="status">正在加载随包字体…</p>
     <p id="status" class="status" role="status"></p>
     <p id="notice" class="status" role="status"></p>
     <div class="actions" style="margin-top:10px">
@@ -124,14 +135,50 @@ const layouts = {
 const $ = id => document.getElementById(id);
 const canvas = $('poster');
 const ctx = canvas.getContext('2d');
-const fontFamily = 'Inter, "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
+const fontFamily = 'MossLatin, MossSC, sans-serif';
+let fontIssue = '正在加载随包字体';
+const fontsReady = Promise.all([
+  document.fonts.load('700 32px MossLatin', 'MOSS'),
+  document.fonts.load('700 32px MossSC', '新动作')
+]).then(groups => {
+  if (groups.some(group => !group.length)) throw Error('Missing font');
+  fontIssue = '';
+  $('fontState').textContent = '已加载随包字体 · Inter 西文与数字 / Noto Sans SC 中文';
+}).catch(() => {
+  fontIssue = '字体加载失败，请完整解压下载包，并检查 assets/fonts 目录';
+  $('fontState').textContent = fontIssue;
+});
 const assetPattern = /^data:image\/(?:png|jpeg|webp|svg\+xml);base64,/;
 const entries = Object.entries;
 const defaults = key => Object.fromEntries(layouts[key].map(([id,,value]) => [id,value]));
-let state = { layout:'daily', fields:defaults('daily'), width:1920, accent:'#a2ff60', background:'default', assets:{} };
+let state = { layout:'daily', fields:defaults('daily'), width:1920, accent:'#a3ff66', background:'default', assets:{} };
 let images = {};
 let issues = [];
 let busy = false;
+const ideas = {
+  daily:['坐下捧着便笺，铅笔靠着脸颊，若有所思地望向左上方。','从画面右侧侧身探头，伸手把话筒递向左侧的读者。','趴下支着下巴，睁大眼睛观察左侧刚冒出的新芽。'],
+  partner:['迈开一步，转向右边抬手欢迎新伙伴。','戴上小礼帽，向右侧的合作方鞠躬致意。','屈膝踮脚，双手向右递出一枚打结的友谊手环。'],
+  explain:['向右轻跃，松开一架刚折好的纸飞机，目送它起飞。','弯腰用放大镜看一枚齿轮，露出恍然大悟的表情。','戴圆框眼镜，一手托住小电脑，另一手指向右侧的下一步。'],
+  ama:['拿起麦克风面向观众，一脚迈向舞台中央，放声大笑。','身体向前倾，一手拢在脸侧倾听提问，另一手把话筒递向嘉宾。','戴上导播耳机，低头看表，举起三根手指倒数开场。'],
+  faq:['双手扶住大耳机，闭眼微笑，脚尖随声音打拍子。','歪着头仔细端详一把钥匙，挑起一边眉毛。','坐下来展开小册子，抬眼朝读者眨眼，像是刚找到了答案。']
+};
+let ideaIndex = 0;
+function updateIdea() {
+  $('idea').textContent = ideas[state.layout][ideaIndex];
+}
+$('nextIdea').onclick = () => {
+  ideaIndex = (ideaIndex+1)%ideas[state.layout].length;
+  updateIdea();
+};
+$('prompt').onclick = async () => {
+  const prompt = '请对照我附上的两张 Moss 品牌角色图，为「'+state.fields.title+'」创作一个新姿态。'
+    + $('idea').textContent + '保留圆蓬一体的苔球、短四肢、深绿绒球鼻、黄绿受光面、深绿下缘和深棕手绘线条。'
+    + '用细短叶簇笔触表现质感。只画一只完整角色，透明底 PNG，四周留少量空白。不要画文字、Logo、海报或场景。';
+  try {
+    await navigator.clipboard.writeText(prompt);
+    $('notice').textContent = '已复制。请连同角色参考图交给生图工具，再将生成的透明 PNG 载入吉祥物栏。';
+  } catch { window.prompt('复制后请与角色参考图一起交给生图工具',prompt); }
+};
 
 function guestRows() {
   return (state.fields.guests || '').split('\n').map(line => line.trim()).filter(Boolean)
@@ -148,6 +195,8 @@ function assetSlots() {
 }
 
 function mountFields() {
+  ideaIndex = 0;
+  updateIdea();
   $('resolution').value = String(state.width);
   $('layout').value = state.layout;
   $('accent').value = state.accent;
@@ -156,7 +205,7 @@ function mountFields() {
   for (const [key,label] of layouts[state.layout]) {
     const holder = document.createElement('label');
     holder.textContent = label;
-    const input = document.createElement(key === 'guests' ? 'textarea' : 'input');
+    const input = document.createElement(['guests','topic','leftBody','rightBody'].includes(key) ? 'textarea' : 'input');
     input.value = state.fields[key];
     input.dataset.field = key;
     if (key === 'guests') input.rows = 5;
@@ -189,7 +238,7 @@ function mountAssets() {
         const image = await decodeImage(data);
         state.assets[key] = data;
         images[key] = image;
-        if (key === 'mascot') state.demoMascot = ['demo-mic.png','demo-mascot.png'].includes(file.name);
+        if (key === 'mascot') state.demoMascot = /^demo-.*\.png$/i.test(file.name);
         mountAssets();
       });
     });
@@ -263,6 +312,14 @@ function text(value,x,y,size,weight=700,align='center',color='#111111') {
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
   ctx.fillStyle = color;
+  // Centre ink rather than the full-width blank space after Chinese punctuation.
+  if (value.trim()) {
+    const bounds = ctx.measureText(value);
+    y += (bounds.actualBoundingBoxAscent-bounds.actualBoundingBoxDescent)/2;
+    if (align==='center' && /[，。？！、：；]$/.test(value)) {
+      x += (bounds.actualBoundingBoxLeft-bounds.actualBoundingBoxRight)/2;
+    }
+  }
   ctx.fillText(value,x,y);
 }
 
@@ -309,15 +366,41 @@ function block(value,x,y,width,size,min,maxLines,opts={}) {
   lines.forEach((line,i) => text(line,x,y+(i-(lines.length-1)/2)*leading,size,weight,align,color));
 }
 
-function pill(value,x,y,width,size=34,min=24,fill=state.accent,color='#111111') {
+function pill(value,x,y,width,size=34,min=24,fill=state.accent,color='#111111',badge=false) {
   if (!value) return;
   font(size,800);
   const w = Math.min(width,Math.max(90,ctx.measureText(value).width+36));
-  const h = size+21;
-  box(x-w/2,y-h/2,w,h,h/2,fill);
+  const h = size+(badge ? 14 : 21);
+  box(x-w/2,y-h/2,w,h,badge ? Math.round(size*.23) : h/2,fill);
   block(value,x,y,w-28,size,min,1,{weight:800,color,label:'重点标签'});
 }
 
+// Count visible pixels when sizing transparent artwork, keeping files untouched.
+const visibleAreas = new WeakMap();
+function mascotBounds(asset) {
+  if (visibleAreas.has(asset)) return visibleAreas.get(asset);
+  const sw = asset.naturalWidth, sh = asset.naturalHeight;
+  const scale = Math.min(1,480/Math.max(sw,sh));
+  const proxy = document.createElement('canvas');
+  const w = proxy.width = Math.max(1,Math.round(sw*scale));
+  const h = proxy.height = Math.max(1,Math.round(sh*scale));
+  const c = proxy.getContext('2d');
+  c.drawImage(asset,0,0,w,h);
+  const pixels = c.getImageData(0,0,w,h).data;
+  let x0=w,y0=h,x1=0,y1=0;
+  for (let i=0;i<w*h;i++) {
+    if (pixels[4*i+3] < 12) continue;
+    const x=i%w,y=Math.floor(i/w);
+    x0=Math.min(x0,x); y0=Math.min(y0,y);
+    x1=Math.max(x1,x+1); y1=Math.max(y1,y+1);
+  }
+  x0=Math.max(0,x0-3); y0=Math.max(0,y0-3);
+  x1=Math.min(w,x1+3); y1=Math.min(h,y1+3);
+  const area = x1>x0 && y1>y0
+    ? [x0*sw/w,y0*sh/h,(x1-x0)*sw/w,(y1-y0)*sh/h] : [0,0,sw,sh];
+  visibleAreas.set(asset,area);
+  return area;
+}
 function image(key,x,y,w,h,placeholder) {
   const asset = images[key];
   if (!asset) {
@@ -333,9 +416,10 @@ function image(key,x,y,w,h,placeholder) {
     block(placeholder,x+w/2,y+h/2,w-12,Math.min(19,w/8),10,2,{color:'#49524a'});
     return;
   }
-  const scale = Math.min(w/asset.naturalWidth,h/asset.naturalHeight);
-  const dw = asset.naturalWidth*scale, dh = asset.naturalHeight*scale;
-  ctx.drawImage(asset,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+  const area = key==='mascot' ? mascotBounds(asset) : [0,0,asset.naturalWidth,asset.naturalHeight];
+  const scale = Math.min(w/area[2],h/area[3]);
+  const dw = area[2]*scale, dh = area[3]*scale;
+  ctx.drawImage(asset,...area,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
 }
 
 function card(x,y,w,h,fill='#ffffff') { box(x,y,w,h,24,fill,'#dce3db'); }
@@ -349,19 +433,21 @@ function grid() {
   ctx.stroke();
 }
 
-function heading(f,size,y) {
-  font(size,800);
-  const left = ctx.measureText(f.title).width;
-  const right = f.highlight ? ctx.measureText(f.highlight).width+36 : 0;
-  const total = left+right+(right ? 18 : 0);
-  if (total <= 1080 && !f.title.includes('\n')) {
-    text(f.title,600-total/2,y,size,800,'left');
-    if (right) pill(f.highlight,600+total/2-right/2,y,right+10,size,24);
-    return false;
+function heading(f,size,y,weight) {
+  const compact = state.layout==='explain';
+  for (;size>=(compact ? 34 : 46);size--) {
+    font(size,weight);
+    const left = ctx.measureText(f.title).width;
+    font(size,800);
+    const right = f.highlight ? Math.max(90,ctx.measureText(f.highlight).width+36) : 0;
+    const total = left+right+(right ? 18 : 0);
+    if (total>1080 || f.title.includes('\n')) continue;
+    text(f.title,600-total/2,y,size,weight,'left');
+    if (right) pill(f.highlight,600+total/2-right/2,y,right,size,24,state.accent,'#111111',true);
+    return;
   }
-  block(f.title,600,y-12,1080,Math.min(size,46),32,1,{label:'主标题',weight:800});
-  pill(f.highlight,600,y+43,1040,32,24);
-  return true;
+  block(f.title,600,compact?116:81,1080,compact?34:46,29,1,{label:'主标题',weight});
+  pill(f.highlight,600,compact?168:151,1040,compact?33:44,24,state.accent,'#111111',true);
 }
 
 function drawDaily(f) {
@@ -369,7 +455,7 @@ function drawDaily(f) {
   const start = 68;
   const width = 568;
   const top = f.body ? 237 : 269;
-  block(f.title,start,top,width,78,42,1,{align:'left',weight:800,label:'主标题'});
+  block(f.title,start,top,width,76,42,1,{align:'left',weight:700,label:'主标题'});
   font(78,800);
   const band = Math.min(width,ctx.measureText(f.highlight).width+44);
   if (f.highlight) {
@@ -378,30 +464,30 @@ function drawDaily(f) {
   }
   block(f.body,start,top+253,width,30,24,2,{align:'left',weight:500,label:'补充说明'});
   block(f.footer,start,608,width,24,18,1,{align:'left',color:'#555d56',label:'页脚'});
-  image('mascot',644,80,532,532,'Moss 吉祥物');
+  image('mascot',668,98,472,478,'Moss 吉祥物');
 }
 
 function drawPartner(f) {
-  heading(f,60,103);
+  heading(f,64,106,600);
   card(264,278,380,230);
   card(714,278,430,230);
   image('logo',303,322,301,136,'Moss Logo');
   image('partner',757,322,344,136,'合作方 Logo');
   text('×',679,395,56,500);
-  image('mascot',6,205,296,296,'Moss 吉祥物');
+  image('mascot',24,205,278,290,'Moss 吉祥物');
   block(f.footer,600,610,1080,24,18,1,{color:'#555d56',label:'页脚'});
 }
 
 function drawExplain(f) {
-  image('logo',470,35,260,64,'Moss Logo');
-  heading(f,46,140);
+  image('logo',470,32,260,56,'Moss Logo');
+  heading(f,42,151,400);
   card(72,230,377,249,state.accent);
   card(751,230,377,249);
   block(f.left,260,313,329,43,30,2,{label:'左卡标题'});
   block(f.leftBody,260,407,328,28,22,2,{weight:500,label:'左卡说明'});
   block(f.right,940,313,329,43,30,2,{label:'右卡标题'});
   block(f.rightBody,940,407,328,28,22,2,{weight:500,label:'右卡说明'});
-  image('mascot',445,207,310,294,'Moss 吉祥物');
+  image('mascot',445,217,310,275,'Moss 吉祥物');
   if (f.leftFoot || f.rightFoot) {
     card(72,515,1056,63);
     box(599,531,2,31,0,'#dce3db');
@@ -418,10 +504,10 @@ function drawAma(f) {
   box(41,120,480,513,[0,0,0,17],state.accent);
   box(41,119,1118,2,0,'#24552d');
   for (const x of [56,72,88]) box(x,94,9,9,4.5,'#b4c9b4');
-  block(f.title,68,171,425,46,33,1,{align:'left',label:'活动标题'});
-  block(f.topic,68,254,425,43,32,2,{align:'left',color:'#183c1d',label:'活动主题'});
+  block(f.title,68,171,425,42,33,1,{align:'left',weight:700,label:'活动标题'});
+  block(f.topic,68,254,425,43,32,2,{align:'left',weight:500,color:'#183c1d',label:'活动主题'});
   box(68,321,425,43,9,'#111111');
-  block(f.time,280,343,401,24,16,1,{color:'#ffffff',label:'活动时间'});
+  block(f.time,280,343,401,21,16,1,{color:'#ffffff',weight:400,label:'活动时间'});
   image('mascot',250,375,251,235,'Moss 吉祥物');
   const rows = guestRows();
   if (rows.length > 6) issues.push('名单超过 6 行，请拆页');
@@ -434,8 +520,8 @@ function drawAma(f) {
     block(role,540,y+21,82,18,15,1,{align:'left',color:'#49524a',label:'名单角色'});
     if (hasAvatar) image('avatar'+i,625,y-2,52,52);
     const start = showAvatars ? 695 : 625;
-    block(name, start,y+11,1125-start,26,18,1,{align:'left',color:'#24552d',label:'名单姓名与身份'});
-    block(handle,start,y+39,1125-start,19,16,1,{align:'left',color:'#49524a',weight:500,label:'嘉宾账号'});
+    block(name, start,y+11,1125-start,24,18,1,{align:'left',color:'#24552d',label:'名单姓名与身份'});
+    block(handle,start,y+39,1125-start,17,16,1,{align:'left',color:'#49524a',weight:400,label:'嘉宾账号'});
   });
 }
 
@@ -460,6 +546,7 @@ function drawFaq(f) {
 const draw = {daily:drawDaily, partner:drawPartner, explain:drawExplain, ama:drawAma, faq:drawFaq};
 
 function validate() {
+  if (fontIssue) issues.push(fontIssue);
   const requiredAssets = assetSlots().filter(([key]) => !key.startsWith('avatar'));
   for (const [key,label] of requiredAssets) if (!images[key]) issues.push('缺少'+label);
   if (state.demoMascot) issues.push('示意角色，请替换为正式素材');
@@ -538,6 +625,7 @@ $('save').addEventListener('click', () => download(
 ));
 $('open').addEventListener('click', () => $('project').click());
 async function loadProject(imported) {
+  await fontsReady;
   if (!imported || imported.version !== 1 || !Object.hasOwn(layouts,imported.layout)) {
     throw Error('请选择由本工具保存的项目 JSON。');
   }
@@ -554,7 +642,7 @@ async function loadProject(imported) {
     layout:imported.layout, fields, assets,
     width:imported.width === 1920 ? 1920 : 1200,
     demoMascot:Boolean(imported.demoMascot && decoded.mascot),
-    accent:/^#[0-9a-f]{6}$/i.test(imported.accent) ? imported.accent : '#a2ff60',
+    accent:/^#[0-9a-f]{6}$/i.test(imported.accent) ? imported.accent : '#a3ff66',
     background:['default','#ffffff','#f5f9f0'].includes(imported.background) ? imported.background : 'default'
   };
   images = decoded;
@@ -571,7 +659,7 @@ $('export').addEventListener('click', () => exportPng(false));
 $('draft').addEventListener('click', () => exportPng(true));
 mountFields();
 render();
-document.fonts.ready.then(() => render());
+fontsReady.then(() => render());
 </script>
 </body>
 </html>

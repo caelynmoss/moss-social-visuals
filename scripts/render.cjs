@@ -4,7 +4,13 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const skill = path.resolve(__dirname, '..');
-const poses = {daily:'neutral', partner:'wave', explain:'run', ama:'mic', faq:'key'};
+const poses = {
+  daily:   {local:['think','neutral'], demo:'think'},
+  partner: {local:['wave'], demo:'mascot'},
+  explain: {local:['run'], demo:'run'},
+  ama:     {local:['mic'], demo:'mic'},
+  faq:     {local:['listen','key'], demo:'listen'}
+};
 const formats = {'.png':'png', '.webp':'webp', '.svg':'svg+xml', '.jpeg':'jpeg', '.jpg':'jpeg'};
 
 async function getImage(file) {
@@ -26,23 +32,39 @@ async function prepare(brief, directory) {
   }
   const library = path.join(skill,'assets');
   const names = await fs.readdir(library);
-  const logo = ['moss-logo.svg','moss-logo.png'].find(name => names.includes(name));
-  const mascot = ['mascot-'+poses[layout]+'.png','mascot-neutral.png'].find(name => names.includes(name));
+  const logo = ['moss_logo_black.svg','moss_logo_black.png','moss-logo.svg','moss-logo.png']
+    .find(name => names.includes(name));
+  const mascot = poses[layout].local.map(pose => 'mascot-'+pose+'.png').find(name => names.includes(name));
   if (!project.assets.logo && logo) project.assets.logo = await getImage(path.join(library,logo));
-  const demo = layout === 'ama' ? 'demo-mic.png' : 'demo-mascot.png';
+  const demo = 'demo-'+poses[layout].demo+'.png';
   if (!project.assets.mascot) project.assets.mascot = await getImage(path.join(library,mascot || demo));
   project.demoMascot = assets.mascot
-    ? ['demo-mic.png','demo-mascot.png'].includes(path.basename(assets.mascot))
+    ? /^demo-.*\.png$/i.test(path.basename(assets.mascot))
     : !mascot;
   return project;
+}
+
+// Only serve the three bundled resources from memory. No web server or network access.
+async function openEditor(page) {
+  const base = 'http://127.0.0.1:3000/';
+  const resources = new Map([
+    ['poster-builder.html','text/html;charset=utf-8'],
+    ['assets/fonts/Inter.woff2','font/woff2'],
+    ['assets/fonts/NotoSansSC.woff2','font/woff2']
+  ].map(([file,contentType]) => [base+file,{path:path.join(skill,file),contentType}]));
+  await page.route('**/*', route => {
+    const file = resources.get(route.request().url());
+    return file ? route.fulfill(file) : route.abort();
+  });
+  await page.goto(base+'poster-builder.html');
+  await page.evaluate(() => fontsReady);
 }
 
 async function render(project, prefix, draft) {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
   try {
     const page = await browser.newPage();
-    await page.route('**/*', request => request.abort());
-    await page.setContent(await fs.readFile(path.join(skill,'poster-builder.html'),'utf8'));
+    await openEditor(page);
     const result = await page.evaluate(async ({project,draft}) => {
       // Clear every unused field so examples from the editor cannot leak into the poster.
       const blank = Object.fromEntries(layouts[project.layout].map(([key]) => [key,'']));
@@ -77,7 +99,8 @@ async function main() {
   await render(project,prefix,Boolean(brief.draft));
 }
 
-main().catch(error => {
+module.exports = {openEditor, prepare};
+if (require.main === module) main().catch(error => {
   console.error(error.message);
   process.exitCode = 1;
 });
