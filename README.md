@@ -4,15 +4,17 @@
 
 给 Agent 一句主题，它会先看参考图，搭配官方横版 Logo、浅绿渐变或淡网格、品牌绿 `#A3FF66`、Geist 与 Noto Sans SC，再为内容设计 Moss 的新动作。默认交付 **16:9 横图，1920 × 1080 PNG** 和可编辑源文件，也支持 1200 × 675。
 
-![日常互动示意图，Moss 拿着纸笔思考](references/examples/daily.png)
+### 日常互动 · 左上角 Logo
+
+![日常互动，左上角为绿色图标和黑色 MOSS 字标](references/previews/moss-daily-1080p.png)
 
 ## 英文海报统一用 Geist
 
-英文标题、数字、说明、账号和网址都用随包的 **Geist**。浅底引题用 Medium 500，品牌绿上的重点用 Bold 700，底部补充用 SemiBold 600。中文仍用 Noto Sans SC，品牌 Logo 保留官方字标。[查看英文样图](references/examples/partner.png)
+英文标题、数字、说明、账号和网址都用随包的 **Geist**。浅底引题用 Medium 500，品牌绿上的重点用 Bold 700，底部补充用 SemiBold 600。中文仍用 Noto Sans SC，品牌 Logo 保留官方字标。[查看英文样图](references/previews/moss-partner-1080p.png)
 
 ## Logo 和背景
 
-官方 [Moss 横版 Logo](assets/moss_logo_black.svg) 已随包提供。Agent 和排版工具会自动加入，默认跟随版式。可以在编辑器中切换「Logo 位置」和「画布背景」，也可以直接把偏好告诉 Agent。
+五张样图都使用完整的 [Moss 横版 Logo](assets/moss_logo_black.svg)，绿色图标在左，黑色 MOSS 字标在右。两部分等比缩放、一起放置。Agent 和排版工具会自动加入随包提供的 SVG。可以在编辑器中切换「Logo 位置」和「画布背景」，也可以直接把偏好告诉 Agent。
 
 | 海报 | Logo | 背景 |
 |---|---|---|
@@ -41,12 +43,22 @@
 2. **描述今天的主题。** Agent 会重新看参考图、提取视觉规律，对照近期作品挑选动作。支持参考图生图的 Agent 可直接创作新角色，其他环境可使用已有素材或交付提示词。公开包提供五种 AI 示意姿态。使用示意角色时输出带标记的草稿。
 3. **需要改稿时**，在浏览器中打开 `poster-builder.html`，用「打开项目」载入交付的 JSON。编辑器提供 15 个动作灵感，可复制提示词并连同角色参考交给生图工具。载入新 PNG 后看手机预览，再导出。字体已打包，解压时请保留目录结构。
 
-## 同一套风格，不同的动作
+## 更多 16:9 海报示例
 
-| 合作官宣 · 挥手迎接 | 机制说明 · 跳起放纸飞机 |
-|---|---|
-| ![合作官宣](references/examples/partner.png) | ![机制说明](references/examples/explain.png) |
-| **X Space / AMA · 举起话筒** | **FAQ · 戴耳机听分享** |
-| ![AMA](references/examples/ama.png) | ![FAQ](references/examples/faq.png) |
+### 合作官宣 · 顶部居中 Logo
+
+![合作官宣，顶部居中为绿色图标和黑色 MOSS 字标](references/previews/moss-partner-1080p.png)
+
+### 机制说明 · 顶部居中 Logo
+
+![机制说明，顶部居中为绿色图标和黑色 MOSS 字标](references/previews/moss-explain-1080p.png)
+
+### X Space / AMA · 左上角 Logo
+
+![AMA，左上角为绿色图标和黑色 MOSS 字标](references/previews/moss-ama-1080p.png)
+
+### FAQ · 顶部居中 Logo
+
+![FAQ，顶部居中为绿色图标和黑色 MOSS 字标](references/previews/moss-faq-1080p.png)
 
 [Skill 工作流程](SKILL.md) · [Agent 渲染方式](references/render.md) · [字体来源和许可](assets/README.md)

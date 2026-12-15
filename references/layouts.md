@@ -1,34 +1,34 @@
 # 从参考图选择构图
 
-以下五张 PNG 都是 16:9。合作、机制、活动、问答沿用四类运营构图。日常版从中提取共性，适合简短帖子。示例只演示视觉关系，人物、账号、时间和合作信息均为演示内容。每张图都可以换题材、换动作和调整字数。
+以下五张 PNG 均为 1920 × 1080，与 README 使用同一组预览图。合作、机制、活动、问答沿用四类运营构图。日常版从中提取共性，适合简短帖子。示例只演示视觉关系，人物、账号、时间和合作信息均为演示内容。每张图都可以换题材、换动作和调整字数。
 
-## [日常动态 · daily](examples/daily.png)
+## [日常动态 · daily](previews/moss-daily-1080p.png)
 
-![日常动态构图](examples/daily.png)
+![日常动态构图](previews/moss-daily-1080p.png)
 
 浅绿渐变叠淡网格，左侧约半幅为文案。Moss 横版 Logo 在左上，第一行交代主题，第二行黑字压在亮绿圆角底上。右侧角色拿笔思考，呼应左侧的问题。底下最多一条轻量补充。适合社区提问、版本提醒、节日问候。只说一个重点时可以去掉补充和页脚。
 
-## [合作官宣 · partner](examples/partner.png)
+## [合作官宣 · partner](previews/moss-partner-1080p.png)
 
-![合作官宣构图](examples/partner.png)
+![合作官宣构图](previews/moss-partner-1080p.png)
 
 浅苔底叠淡网格，Moss Logo 和宽标题沿中轴自上而下排列。英文海报用 Geist。第一行 Medium 500，第二行等字号 Bold 700 加亮绿底，底部补充一句时用 SemiBold 600。下方左侧角色挥手迎接伙伴，右侧白卡展示合作方 Logo，中间以乘号相连。Moss 标志只出现一次。
 
-## [机制说明 · explain](examples/explain.png)
+## [机制说明 · explain](previews/moss-explain-1080p.png)
 
-![机制说明构图](examples/explain.png)
+![机制说明构图](previews/moss-explain-1080p.png)
 
 白底加淡网格，Moss Logo 在顶部居中。上方简短标题突出动作。中间两卡同高，左绿右白，角色在两卡之间送出纸飞机，连接两种提问方式。一卡只写一个步骤或角色，需要时才加底部的对应条件。说明次序用短标题或动作图标表达。对等对照可改用两张浅色卡。
 
-## [X Space / AMA · ama](examples/ama.png)
+## [X Space / AMA · ama](previews/moss-ama-1080p.png)
 
-![活动名单构图](examples/ama.png)
+![活动名单构图](previews/moss-ama-1080p.png)
 
 浅绿渐变露在窗口外侧，左上角的 Moss Logo 对齐窗口左边界。细线窗口左侧约 43% 放绿色主题区，按活动类型、主题、黑底白字时间、话筒角色排列。右侧用浅底对齐头像、姓名身份和账号。优先确保日期与时区可读。工具支持每张 1–6 行，更多嘉宾分成数张，重复活动主题与时间。只有预告、无名单时用日常构图。
 
-## [问答 · faq](examples/faq.png)
+## [问答 · faq](previews/moss-faq-1080p.png)
 
-![问答构图](examples/faq.png)
+![问答构图](previews/moss-faq-1080p.png)
 
 顶部居中放 Moss Logo。上半幅在近白到浅绿的渐变底上提问，第二行用亮绿短答案先给结论。下半幅两张灰白与浅绿卡分列条件，角色居中衔接。示例让 Moss 双手扶着耳机听分享。换成权限问题时，可以让它低头研究钥匙。只有一个答案时放大短答案，按需要收成一个文字区。
 
