@@ -8,7 +8,7 @@
 
 ## 用脚本从 JSON 生成成图
 
-脚本需要 Node.js、可由 Node 加载的 `playwright` 和 Chromium。系统已有 Chromium 时可通过环境变量 `CHROMIUM_PATH` 指向其可执行文件。排版工具和脚本读取包内 Inter 与 Noto Sans SC 两套可变字体，等待它们加载后测量文字。字体加载失败会提示检查文件。脚本自动载入随包的官方横版 Logo，排版无需远程服务。
+脚本需要 Node.js、可由 Node 加载的 `playwright` 和 Chromium。系统已有 Chromium 时可通过环境变量 `CHROMIUM_PATH` 指向其可执行文件。排版工具和脚本读取包内 Geist 与 Noto Sans SC 两套可变字体，等待它们加载后测量文字。所有英文与数字都用 Geist，中文使用 Noto Sans SC。字体加载失败会提示检查文件。脚本自动载入随包的官方横版 Logo，排版无需远程服务。
 
 简短的 `brief.json` 示例可以直接渲染。用户只给主题时，由 Agent 自行组织字段。
 
@@ -50,7 +50,7 @@ node scripts/render.cjs brief.json output/moss
 | layout | 必填 fields | 可选 fields |
 |---|---|---|
 | `daily` | `title` 主题、`highlight` 强调短语 | `body` 一句说明、`footer` |
-| `partner` | `title` 标题、`highlight` 合作关系 | `footer` |
+| `partner` | `title` 标题、`highlight` 合作关系 | `caption` 一行补充、`footer` |
 | `explain` | `title`、`highlight`、`left`、`leftBody`、`right`、`rightBody` | `leftFoot`、`rightFoot`、`footer` |
 | `ama` | `title` 类型、`topic` 主题、`time` 日期时间与时区、`guests` 名单 | 可在 assets 中加头像 |
 | `faq` | `title` 问题、`highlight` 短答案、`left`、`leftTag`、`leftBody`、`right`、`rightTag`、`rightBody` | `footer` |

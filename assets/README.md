@@ -27,9 +27,9 @@ Agent 有团队云盘权限时，按名称查找 `Moss Brand Assets`。在 `Moss
 
 ## 随包字体
 
-两份完整可变字体取自 Google Fonts，转为 WOFF2 随包分发，支持 100–900 字重。内部排版别名为 MossLatin 和 MossSC。浏览器与脚本共用，无需联网加载。外部设计工具可按同名字族安装。
+两份完整可变字体取自 Google Fonts，转为 WOFF2 随包分发，支持 100–900 字重。排版工具使用 Geist 和 MossSC 两个字体名称，后者对应 Noto Sans SC。浏览器与脚本共用，无需联网加载。外部设计工具可从下方来源安装同名字族。英文选用 Geist 无衬线体，保留字族提供的真实字重。
 
 | 用途 | 字体来源 | 包内文件 | 许可 |
 |---|---|---|---|
-| 英文与数字 | [Inter](https://github.com/google/fonts/tree/main/ofl/inter) | [Inter.woff2](fonts/Inter.woff2) | [SIL OFL 1.1](fonts/Inter-OFL.txt) |
+| 英文与数字 | [Geist](https://github.com/google/fonts/tree/main/ofl/geist) | [Geist.woff2](fonts/Geist.woff2) | [SIL OFL 1.1](fonts/Geist-OFL.txt) |
 | 中文 | [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) | [NotoSansSC.woff2](fonts/NotoSansSC.woff2) | [SIL OFL 1.1](fonts/NotoSansSC-OFL.txt) |

@@ -54,7 +54,7 @@ async function openEditor(page) {
   const base = 'http://127.0.0.1:3000/';
   const resources = new Map([
     ['poster-builder.html','text/html;charset=utf-8'],
-    ['assets/fonts/Inter.woff2','font/woff2'],
+    ['assets/fonts/Geist.woff2','font/woff2'],
     ['assets/fonts/NotoSansSC.woff2','font/woff2']
   ].map(([file,contentType]) => [base+file,{path:path.join(skill,file),contentType}]));
   await page.route('**/*', route => {

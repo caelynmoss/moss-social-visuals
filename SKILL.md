@@ -1,6 +1,6 @@
 ---
 name: moss-social-visuals
-description: "按 Moss 品牌素材和运营样图制作、改稿或检查中英文 16:9 社媒海报。适用于日常帖子、X 配图、产品更新、合作、机制图、AMA、FAQ 和新吉祥物动作设计。Study Moss brand references, invent a topic-specific mascot pose and typeset the poster with Inter and Noto Sans SC."
+description: "按 Moss 品牌素材和运营样图制作、改稿或检查中英文 16:9 社媒海报。适用于日常帖子、X 配图、产品更新、合作、机制图、AMA、FAQ 和新吉祥物动作设计。Study Moss brand references, invent a topic-specific mascot pose and typeset the poster with Geist and Noto Sans SC."
 ---
 
 # Moss 社媒视觉创作
@@ -24,11 +24,11 @@ description: "按 Moss 品牌素材和运营样图制作、改稿或检查中英
 - **每张海报放一次 [内置 Moss 横版 Logo](assets/moss_logo_black.svg)**。日常和 AMA 默认左上，与正文或活动框左对齐。合作、机制与 FAQ 默认顶部居中，置于标题上方。保留绿标、黑字和原始比例，周围留白。Logo 在排版阶段置入，禁止用打字、描摹或生图代替。
 - **背景保留浅色层次**。白底加低对比细网格，浅苔底可叠网格，也可用近白到浅绿的柔和渐变。短帖可叠淡网格和渐变，信息密集时让渐变退到边缘。根据近期定稿与本次内容换背景，同一组连续图保持统一。避免整张纯白。
 - 使用一只 Moss，近黑字 `#111111`，局部品牌绿 `#A3FF66`。角色高光保持自然黄绿色。
-- 英文和数字用 **Inter**，中文用 **Noto Sans SC**。正文 400–500，常规标题 700，绿底重点 800。合作、机制与活动各有主次，按 [分场景字级表](references/visual-system.md) 套用。字重、配色、页脚在同一系列内保持一致。
+- **所有英文社媒海报统一用 Geist**，覆盖标题、强调词、说明、数字、时间、账号和页脚。中文用 **Noto Sans SC**，混排中的英文与数字沿用 Geist。英文稿先看 [英文合作示例](references/examples/partner.png)，引题用 Medium 500，绿底重点用 Bold 700，底部补充用 SemiBold 600。英文日常图和问答也沿用这组主次。中文与活动字重见 [分场景字级表](references/visual-system.md)。字重、配色、页脚在同一系列内保持一致。
 - 所有准确文案用可编辑文字排版。按 [素材清单](assets/README.md) 加入本次头像和合作方 Logo，保留原始比例。演示角色和未确认信息用于草稿。
 
 ## 制作和验收
 
 1. 按 [渲染说明](references/render.md) 写简短 JSON，运行 [脚本](scripts/render.cjs) 或使用 [离线排版工具](poster-builder.html)。新布局可在设计工具中完成。精确画幅由排版阶段控制，角色图可为方形。能出图时直接交付。
-2. 打开成图，对照参考检查内置 Logo、背景层次、字重、角色和留白。缩到 360 px 宽看重点与表情，原尺寸核对中文标点、账号、时区、头像、字标、遮挡和边缘。检查像素满足 `宽 × 9 = 高 × 16`。发现拥挤先精简或拆图，再导出。
+2. 打开成图，对照参考检查内置 Logo、背景层次、字重、角色和留白。确认所有英文图层使用 Geist，字标和合作方 Logo 维持原件。缩到 360 px 宽看重点与表情，原尺寸核对中文标点、账号、时区、头像、字标、遮挡和边缘。检查像素满足 `宽 × 9 = 高 × 16`。发现拥挤先精简或拆图，再导出。
 3. 返回 PNG 和可编辑文件，注明尺寸。新绘角色可一并提供透明 PNG，方便运营复用。标明草稿及其待补项。仅在获准时把新定稿加入本地参考目录。

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moss 海报制作</title>
 <style>
-@font-face { font-family:MossLatin; src:url("assets/fonts/Inter.woff2") format("woff2"); font-weight:100 900; font-style:normal }
+@font-face { font-family:Geist; src:url("assets/fonts/Geist.woff2") format("woff2"); font-weight:100 900; font-style:normal }
 @font-face { font-family:MossSC; src:url("assets/fonts/NotoSansSC.woff2") format("woff2"); font-weight:100 900; font-style:normal }
-:root { color-scheme: light; font-family:MossLatin,MossSC,sans-serif; color:#111; background:#f5f9f0 }
+:root { color-scheme: light; font-family:Geist,MossSC,sans-serif; color:#111; background:#f5f9f0 }
 * { box-sizing:border-box }
 body { margin:0 auto; max-width:1510px; padding:24px }
 header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:20px }
@@ -107,6 +107,7 @@ const layouts = {
   partner: [
     ['title','标题','MOSS ECOSYSTEM'],
     ['highlight','强调词','PARTNER'],
+    ['caption','底部补充（可选）',''],
     ['footer','页脚链接（可选）','']
   ],
   explain: [
@@ -142,15 +143,15 @@ const layouts = {
 const $ = id => document.getElementById(id);
 const canvas = $('poster');
 const ctx = canvas.getContext('2d');
-const fontFamily = 'MossLatin, MossSC, sans-serif';
+const fontFamily = 'Geist, MossSC, sans-serif';
 let fontIssue = '正在加载随包字体';
 const fontsReady = Promise.all([
-  document.fonts.load('700 32px MossLatin', 'MOSS'),
+  document.fonts.load('700 32px Geist', 'MOSS'),
   document.fonts.load('700 32px MossSC', '新动作')
 ]).then(groups => {
   if (groups.some(group => !group.length)) throw Error('Missing font');
   fontIssue = '';
-  $('fontState').textContent = '已加载随包字体 · Inter 西文与数字 / Noto Sans SC 中文';
+  $('fontState').textContent = '已加载随包字体 · Geist 西文与数字 / Noto Sans SC 中文';
 }).catch(() => {
   fontIssue = '字体加载失败，请完整解压下载包，并检查 assets/fonts 目录';
   $('fontState').textContent = fontIssue;
@@ -334,10 +335,19 @@ function box(x,y,w,h,r,fill,stroke) {
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
 }
 
-function font(size,weight) { ctx.font = `${weight} ${size}px ${fontFamily}`; }
+function latin(value) {
+  return /[a-z]/i.test(value) && !/\p{Script=Han}/u.test(value);
+}
+function capSpacing(value) {
+  return latin(value) && value===value.toUpperCase() ? 0.03 : 0;
+}
+function font(size,weight,tracking=0) {
+  ctx.font = `${weight} ${size}px ${fontFamily}`;
+  ctx.letterSpacing = (size*tracking)+'px';
+}
 
-function text(value,x,y,size,weight=700,align='center',color='#111111') {
-  font(size,weight);
+function text(value,x,y,size,weight=700,align='center',color='#111111',tracking=0) {
+  font(size,weight,tracking);
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
   ctx.fillStyle = color;
@@ -375,11 +385,11 @@ function wrap(value,width) {
 }
 
 function block(value,x,y,width,size,min,maxLines,opts={}) {
-  const {align='center',color='#111111',weight=700,label='文字'} = opts;
+  const {align='center',color='#111111',weight=700,label='文字',tracking=0} = opts;
   if (!value) return;
   let lines;
   for (; size >= min; size -= 1) {
-    font(size,weight);
+    font(size,weight,tracking);
     lines = wrap(value,width);
     if (lines.length <= maxLines) break;
   }
@@ -392,16 +402,18 @@ function block(value,x,y,width,size,min,maxLines,opts={}) {
   }
   size = Math.max(size,min);
   const leading = size * 1.16;
-  lines.forEach((line,i) => text(line,x,y+(i-(lines.length-1)/2)*leading,size,weight,align,color));
+  lines.forEach((line,i) => text(line,x,y+(i-(lines.length-1)/2)*leading,size,weight,align,color,tracking));
 }
 
 function pill(value,x,y,width,size=34,min=24,fill=state.accent,color='#111111',badge=false) {
   if (!value) return;
-  font(size,800);
+  const weight = latin(value) ? 700 : 800;
+  const tracking = capSpacing(value);
+  font(size,weight,tracking);
   const w = Math.min(width,Math.max(90,ctx.measureText(value).width+36));
-  const h = size+(badge ? 14 : 21);
-  box(x-w/2,y-h/2,w,h,badge ? Math.round(size*.23) : h/2,fill);
-  block(value,x,y,w-28,size,min,1,{weight:800,color,label:'重点标签'});
+  const h = badge && latin(value) ? size*1.22 : size+(badge ? 14 : 21);
+  box(x-w/2,y-h/2,w,h,badge ? Math.round(size*.2) : h/2,fill);
+  block(value,x,y,w-28,size,min,1,{weight,tracking,color,label:'重点标签'});
 }
 
 // Count visible pixels when sizing transparent artwork, keeping files untouched.
@@ -489,58 +501,92 @@ function drawBrand() {
 
 function heading(f,size,y,weight) {
   const compact = state.layout==='explain';
+  const leadTrack = capSpacing(f.title);
+  if (latin(f.title)) weight=500;
+  if (!compact && latin(f.title) && latin(f.highlight)) {
+    // Two lines of equal cap height, as in the English partnership artwork.
+    let px=41.4;
+    while (px>30) {
+      font(px,500,leadTrack);
+      const lead=ctx.measureText(f.title).width;
+      font(px,700,capSpacing(f.highlight));
+      if (lead<=1080 && ctx.measureText(f.highlight).width<=1044) break;
+      px=Math.max(30,px-1);
+    }
+    block(f.title,600,131,1080,px,29,1,{weight:500,tracking:leadTrack,label:'主标题'});
+    pill(f.highlight,600,178,1080,px,26,state.accent,'#111111',true);
+    return;
+  }
   for (;size>=(compact ? 34 : 46);size--) {
-    font(size,weight);
+    font(size,weight,leadTrack);
     const left = ctx.measureText(f.title).width;
-    font(size,800);
+    font(size,latin(f.highlight)?700:800,capSpacing(f.highlight));
     const right = f.highlight ? Math.max(90,ctx.measureText(f.highlight).width+36) : 0;
     const total = left+right+(right ? 18 : 0);
     if (total>1080 || f.title.includes('\n')) continue;
-    text(f.title,600-total/2,y,size,weight,'left');
+    text(f.title,600-total/2,y,size,weight,'left','#111111',leadTrack);
     if (right) pill(f.highlight,600+total/2-right/2,y,right,size,24,state.accent,'#111111',true);
     return;
   }
-  block(f.title,600,compact?116:128,1080,compact?34:46,29,1,{label:'主标题',weight});
+  block(f.title,600,compact?116:128,1080,compact?34:46,29,1,{label:'主标题',weight,tracking:leadTrack});
   pill(f.highlight,600,compact?168:195,1040,compact?33:44,24,state.accent,'#111111',true);
+}
+
+function footer(value,x,y,width,align='center') {
+  const english = latin(value);
+  block(value,x,y,width,english?21:24,18,1,{align,weight:english?600:700,tracking:english ? .02 : 0,color:'#555d56',label:'页脚'});
 }
 
 function drawDaily(f) {
   const start = 68;
   const width = 568;
   const top = f.body ? 237 : 269;
-  block(f.title,start,top,width,76,42,1,{align:'left',weight:700,label:'主标题'});
-  font(78,800);
+  block(f.title,start,top,width,76,42,1,{align:'left',weight:latin(f.title)?500:700,tracking:capSpacing(f.title),label:'主标题'});
+  const weight=latin(f.highlight)?700:800, tracking=capSpacing(f.highlight);
+  font(78,weight,tracking);
   const band = Math.min(width,ctx.measureText(f.highlight).width+44);
   if (f.highlight) {
     box(start,top+65,band,109,22,state.accent);
-    block(f.highlight,start+band/2,top+119,band-34,78,40,1,{weight:800,label:'亮绿重点'});
+    block(f.highlight,start+band/2,top+119,band-34,78,40,1,{weight,tracking,label:'亮绿重点'});
   }
   block(f.body,start,top+253,width,30,24,2,{align:'left',weight:500,label:'补充说明'});
-  block(f.footer,start,608,width,24,18,1,{align:'left',color:'#555d56',label:'页脚'});
+  footer(f.footer,start,608,width,'left');
   image('mascot',668,98,472,478,'Moss 吉祥物');
 }
 
 function drawPartner(f) {
   heading(f,64,163,600);
-  image('mascot',176,242,336,336,'Moss 吉祥物');
-  text('×',574,409,64,500);
+  const center = f.caption ? 366 : 409;
+  const side = f.caption ? 278 : 336;
+  image('mascot',344-side/2,center-side/2,side,side,'Moss 吉祥物');
+  text('×',574,center,64,500);
   ctx.save();
   ctx.shadowColor = '#25472010';
   ctx.shadowBlur = 16*state.width/1200;
   ctx.shadowOffsetY = 6*state.width/1200;
-  card(642,294,424,230);
+  card(642,center-115,424,230);
   ctx.restore();
-  image('partner',684,341,340,136,'合作方 Logo');
-  block(f.footer,600,610,1080,24,18,1,{color:'#555d56',label:'页脚'});
+  image('partner',684,center-68,340,136,'合作方 Logo');
+  block(f.caption,600,547,1080,36,24,1,{weight:600,tracking:latin(f.caption) ? .045 : 0,label:'底部补充'});
+  footer(f.footer,600,615,1080);
 }
 
 function drawExplain(f) {
   heading(f,42,151,400);
   card(72,230,377,249,state.accent);
   card(751,230,377,249);
-  block(f.left,260,313,329,43,30,2,{label:'左卡标题'});
+  // Keep the two card titles at the same size when a small adjustment avoids wrapping.
+  let cardSize = 43;
+  for (let px=43; px>=37; px--) {
+    font(px,700);
+    if (Math.max(ctx.measureText(f.left).width,ctx.measureText(f.right).width)<=329) {
+      cardSize=px;
+      break;
+    }
+  }
+  block(f.left,260,313,329,cardSize,30,2,{label:'左卡标题'});
   block(f.leftBody,260,407,328,28,22,2,{weight:500,label:'左卡说明'});
-  block(f.right,940,313,329,43,30,2,{label:'右卡标题'});
+  block(f.right,940,313,329,cardSize,30,2,{label:'右卡标题'});
   block(f.rightBody,940,407,328,28,22,2,{weight:500,label:'右卡说明'});
   image('mascot',445,217,310,275,'Moss 吉祥物');
   if (f.leftFoot || f.rightFoot) {
@@ -549,7 +595,7 @@ function drawExplain(f) {
     block(f.leftFoot,336,547,480,23,19,2,{label:'左侧补充'});
     block(f.rightFoot,864,547,480,23,19,2,{label:'右侧补充'});
   }
-  block(f.footer,600,620,1080,24,18,1,{color:'#555d56',label:'页脚'});
+  footer(f.footer,600,620,1080);
 }
 
 function drawAma(f) {
@@ -580,9 +626,10 @@ function drawAma(f) {
 }
 
 function drawFaq(f) {
-  font(42,800);
+  const weight = latin(f.title) ? 500 : 800, tracking = capSpacing(f.title);
+  font(42,weight,tracking);
   const twoLines = ctx.measureText(f.title).width > 1080;
-  block(f.title,600,148,1080,twoLines ? 44 : 60,36,twoLines ? 2 : 1,{label:'主问题',weight:800});
+  block(f.title,600,148,1080,twoLines ? 44 : 60,36,twoLines ? 2 : 1,{label:'主问题',weight,tracking});
   pill(f.highlight,600,245,1010,45,29);
   card(55,300,386,284,'#f6f7f5');
   card(759,300,386,284,'#f0f9e7');
@@ -593,7 +640,7 @@ function drawFaq(f) {
   block(f.leftBody,248,514,337,29,22,3,{label:'左卡说明'});
   block(f.rightBody,952,514,337,29,22,3,{label:'右卡说明'});
   image('mascot',434,285,332,315,'Moss 吉祥物');
-  block(f.footer,600,626,1080,24,18,1,{color:'#555d56',label:'页脚'});
+  footer(f.footer,600,626,1080);
 }
 
 const draw = {daily:drawDaily, partner:drawPartner, explain:drawExplain, ama:drawAma, faq:drawFaq};

@@ -2,9 +2,13 @@
 
 **[下载 Skill ZIP](https://github.com/caelynmoss/moss-social-visuals/blob/main/downloads/moss-social-visuals.zip?raw=true)**　·　[角色创作指南](references/mascot.md)　·　[字体与颜色](references/visual-system.md)　·　[五种构图](references/layouts.md)
 
-给 Agent 一句主题，它会先看参考图，搭配官方横版 Logo、浅绿渐变或淡网格、品牌绿 `#A3FF66`、Inter 与 Noto Sans SC，再为内容设计 Moss 的新动作。默认交付 **16:9 横图，1920 × 1080 PNG** 和可编辑源文件，也支持 1200 × 675。
+给 Agent 一句主题，它会先看参考图，搭配官方横版 Logo、浅绿渐变或淡网格、品牌绿 `#A3FF66`、Geist 与 Noto Sans SC，再为内容设计 Moss 的新动作。默认交付 **16:9 横图，1920 × 1080 PNG** 和可编辑源文件，也支持 1200 × 675。
 
 ![日常互动示意图，Moss 拿着纸笔思考](references/examples/daily.png)
+
+## 英文海报统一用 Geist
+
+英文标题、数字、说明、账号和网址都用随包的 **Geist**。浅底引题用 Medium 500，品牌绿上的重点用 Bold 700，底部补充用 SemiBold 600。中文仍用 Noto Sans SC，品牌 Logo 保留官方字标。[查看英文样图](references/examples/partner.png)
 
 ## Logo 和背景
 

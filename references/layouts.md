@@ -12,7 +12,7 @@
 
 ![合作官宣构图](examples/partner.png)
 
-浅苔底叠淡网格，Moss Logo 和宽标题沿中轴自上而下排列。下方左侧角色挥手迎接伙伴，右侧白卡展示合作方 Logo，中间以乘号相连。Moss 标志只出现一次。
+浅苔底叠淡网格，Moss Logo 和宽标题沿中轴自上而下排列。英文海报用 Geist。第一行 Medium 500，第二行等字号 Bold 700 加亮绿底，底部补充一句时用 SemiBold 600。下方左侧角色挥手迎接伙伴，右侧白卡展示合作方 Logo，中间以乘号相连。Moss 标志只出现一次。
 
 ## [机制说明 · explain](examples/explain.png)
 
