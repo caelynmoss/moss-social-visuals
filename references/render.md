@@ -42,7 +42,7 @@ node scripts/render.cjs brief.json output/moss
 
 | 字段 | 可选值 |
 |---|---|
-| `logoPosition` | `auto` 跟随版式、`top-left` 左上、`top-center` 顶部居中 |
+| `logoPosition` | `auto` 跟随版式、`top-left` 左上、`top-center` 顶部居中。合作官宣固定左框，忽略顶部位置设置 |
 | `background` | `default` 跟随版式、`white-grid` 白底淡网格、`mint-grid` 浅苔底淡网格、`gradient` 浅绿渐变、`gradient-grid` 渐变叠淡网格 |
 
 旧项目的 `#ffffff` 与 `#f5f9f0` 会分别载入白底淡网格和浅苔底淡网格。缺失 Logo 时自动补上内置版本，已有自定义 Logo 会保留。
@@ -64,13 +64,15 @@ node scripts/render.cjs brief.json output/moss
 ```json
 {
   "assets": {
-    "mascot": "art/moss-bowing-with-hat.png",
+    "mascot": "art/moss-lean.png",
     "partner": "campaign/partner.png"
   }
 }
 ```
 
-`partner` 只在合作图使用。AMA 的头像依次为 `avatar0` 至 `avatar5`，与名单顺序一致。支持 PNG、WebP、SVG 和 JPG。缺少必备素材时用草稿表达构图，缺少的素材字段直接省略。示意角色只用于草稿。脚本按传入文件和已知的示意文件名识别素材，使用前由 Agent 确认来源。
+`layout` 为 `partner` 时，左框自动放 Moss 横版 Logo，右框等比居中放 `assets.partner`，中间为 ×。角色在左框外向右靠，上传透明图时让手掌从画面右侧探出并搭住框顶。预览中可检查手掌是否接触左上角、是否遮住图标。缺少合作方 Logo 或仅有示意角色时可导出草稿。
+
+AMA 的头像依次为 `avatar0` 至 `avatar5`，与名单顺序一致。支持 PNG、WebP、SVG 和 JPG。缺少必备素材时用草稿表达构图，缺少的素材字段直接省略。示意角色只用于草稿。脚本按传入文件和已知的示意文件名识别素材，使用前由 Agent 确认来源。
 
 ## 其他可用方式
 

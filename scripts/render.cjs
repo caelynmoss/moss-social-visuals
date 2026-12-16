@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const skill = path.resolve(__dirname, '..');
 const poses = {
   daily:   {local:['think','neutral'], demo:'think'},
-  partner: {local:['wave'], demo:'mascot'},
+  partner: {local:['lean','wave'], demo:'mascot'},
   explain: {local:['run'], demo:'run'},
   ama:     {local:['mic'], demo:'mic'},
   faq:     {local:['listen','key'], demo:'listen'}
@@ -30,7 +30,7 @@ async function prepare(brief, directory) {
     throw Error('请检查 background，可选择 white-grid、mint-grid、gradient 或 gradient-grid。');
   if (!['auto','top-left','top-center'].includes(logoPosition))
     throw Error('logoPosition 可选择 auto、top-left 或 top-center。');
-  const project = {version:1, layout, width, fields, assets:{}, background, logoPosition, accent:brief.accent};
+  const project = {version:1, layout, width, fields, assets:{}, background, logoPosition:layout==='partner' ? 'auto' : logoPosition, accent:brief.accent};
   for (const [key,file] of Object.entries(assets)) {
     if (!/^(logo|mascot|partner|avatar[0-5])$/.test(key)) throw Error('未知素材字段 '+key);
     project.assets[key] = await getImage(path.resolve(directory,file));
@@ -49,11 +49,12 @@ async function prepare(brief, directory) {
   return project;
 }
 
-// Only serve the three bundled resources from memory. No web server or network access.
+// Only serve the bundled editor resources from memory. No web server or network access.
 async function openEditor(page) {
   const base = 'http://127.0.0.1:3000/';
   const resources = new Map([
     ['poster-builder.html','text/html;charset=utf-8'],
+    ['assets/partner-preview.js','application/javascript'],
     ['assets/fonts/Geist.woff2','font/woff2'],
     ['assets/fonts/NotoSansSC.woff2','font/woff2']
   ].map(([file,contentType]) => [base+file,{path:path.join(skill,file),contentType}]));
@@ -62,7 +63,7 @@ async function openEditor(page) {
     return file ? route.fulfill(file) : route.abort();
   });
   await page.goto(base+'poster-builder.html');
-  await page.evaluate(async () => { await Promise.all([fontsReady,logoReady]); });
+  await page.evaluate(async () => { await Promise.all([fontsReady,logoReady,leanReady]); });
 }
 
 async function render(project, prefix, draft) {

@@ -52,16 +52,17 @@ summary { cursor:pointer; margin:12px 0 }
     </select></label>
     <label>版式<select id="layout">
       <option value="daily">日常动态</option>
-      <option value="partner">合作官宣</option>
+      <option value="partner">合作官宣 · 双白框</option>
       <option value="explain">机制说明</option>
       <option value="ama">X Space／AMA</option>
       <option value="faq">FAQ</option>
     </select></label>
-    <label>Logo 位置<select id="logoPosition">
+    <label id="logoControl">Logo 位置<select id="logoPosition">
       <option value="auto">跟随版式</option>
       <option value="top-left">左上角</option>
       <option value="top-center">顶部居中</option>
     </select></label>
+    <p id="partnerLayout" hidden>左框固定放 Moss Logo，右框放合作方 Logo。吉祥物从左边靠住 Moss 白框。</p>
     <label>画布背景<select id="background">
       <option value="default">跟随版式</option>
       <option value="white-grid">白底 · 淡网格</option>
@@ -96,6 +97,7 @@ summary { cursor:pointer; margin:12px 0 }
     </div>
   </section>
 </main>
+<script src="assets/partner-preview.js"></script>
 <script>
 const layouts = {
   daily: [
@@ -162,9 +164,13 @@ const defaults = key => Object.fromEntries(layouts[key].map(([id,,value]) => [id
 // Inline the supplied SVG so opening the HTML from disk keeps the canvas exportable.
 const builtinLogo = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzY3IiBoZWlnaHQ9IjIwNyIgdmlld0JveD0iMCAwIDc2NyAyMDciIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDYuODY3IiBoZWlnaHQ9IjIwNi44NjciIHJ4PSIyNCIgZmlsbD0iI0EzRkY2NiIvPgo8cGF0aCBkPSJNMTQ4LjYxMyA1MS4zMTNMMTY5LjI3MiAxMDIuMjk2TDE3Ni4xMDMgMTE4Ljg1MkwxNTEuMzc4IDExOS4wOEwxNDQuNDQyIDEwMi4yOTZMMTIyLjExOCAxNTcuMjAySDExMC43MjlMOTkuNTY2NCAxMjkuNzVMOTMuOTg1NCAxMTYuMDIzTDkyLjU5MDggMTEyLjU5MUw5MS44OTI2IDExMC44NzVMOTEuNzE4OCAxMTAuNDQ3SDExMi44NDVMMTM3LjExMyA1MS4zMTNIMTQ4LjYxM1oiIGZpbGw9ImJsYWNrIi8+CjxwYXRoIGQ9Ik05Mi40NTQ2IDUxLjMxNEwxMTMuMjYzIDEwMi4yOTdIODguMjUzNEw2NS43NjgxIDE1Ny4yMDNINTQuMjk1NEwzMS44MTAxIDEwMi4yOTdINTkuODM4NEw4MC44NzE2IDUxLjMxNEg5Mi40NTQ2WiIgZmlsbD0iYmxhY2siLz4KPHBhdGggZD0iTTcyMC42OCAxNjkuODU3QzcwNS45NjcgMTY5Ljg1NyA2OTQuMDU0IDE2Ni4zNDQgNjg0Ljk0MSAxNTkuMzE3QzY3NS45MzggMTUyLjI5IDY3MS4yMTcgMTQxLjg1OSA2NzAuNzc3IDEyOC4wMjRINjg5LjIyM0M2ODkuNTUzIDEzNy40NjcgNjkyLjYyNyAxNDQuMjIgNjk4LjQ0NiAxNDguMjgyQzcwNC4yNjUgMTUyLjIzNSA3MTEuNzg2IDE1NC4yMTEgNzIxLjAwOSAxNTQuMjExQzcyOS4wMjUgMTU0LjIxMSA3MzUuNDQ4IDE1Mi41NjQgNzQwLjI3OSAxNDkuMjdDNzQ1LjExIDE0NS45NzYgNzQ3LjUyNSAxNDEuMjU1IDc0Ny41MjUgMTM1LjEwNkM3NDcuNTI1IDEzMS43MDMgNzQ2LjcwMiAxMjguOTAzIDc0NS4wNTUgMTI2LjcwN0M3NDMuNDA4IDEyNC40MDEgNzQwLjMzNCAxMjIuMzE1IDczNS44MzIgMTIwLjQ0OEM3MzEuMzMgMTE4LjU4MiA3MjQuNzQzIDExNi43NyA3MTYuMDY5IDExNS4wMTRDNzAxLjU3NSAxMTIuMTU5IDY5MC45OCAxMDguMDk2IDY4NC4yODIgMTAyLjgyNkM2NzcuNjk1IDk3LjQ0NiA2NzQuNDAxIDg5LjU5NTUgNjc0LjQwMSA3OS4yNzQ2QzY3NC40MDEgNzIuOTA2NCA2NzYuMTU3IDY3LjMwNjggNjc5LjY3MSA2Mi40NzU3QzY4My4yOTQgNTcuNjQ0NiA2ODguMjkgNTMuOTExNiA2OTQuNjU4IDUxLjI3NjRDNzAxLjAyNiA0OC42NDEzIDcwOC4yNzMgNDcuMzIzNyA3MTYuMzk4IDQ3LjMyMzdDNzMxLjk4OSA0Ny4zMjM3IDc0My42ODIgNTAuODkyMSA3NTEuNDc4IDU4LjAyODlDNzU5LjM4MyA2NS4xNjU3IDc2My41MDEgNzQuNjYzMiA3NjMuODMgODYuNTIxMkg3NDUuNzE0Qzc0NS4xNjUgNzguNjE1OSA3NDIuNTMgNzIuNzQxNyA3MzcuODA4IDY4Ljg5ODhDNzMzLjE5NyA2NC45NDYxIDcyNi4wNiA2Mi45Njk4IDcxNi4zOTggNjIuOTY5OEM3MDkuNDgxIDYyLjk2OTggNzAzLjg4MSA2NC4zOTcyIDY5OS41OTkgNjcuMjUxOUM2OTUuNDI3IDcwLjEwNjYgNjkzLjM0MSA3NC4wMDQ0IDY5My4zNDEgNzguOTQ1MkM2OTMuMzQxIDgyLjU2ODUgNjk0LjA1NCA4NS41MzMxIDY5NS40ODIgODcuODM4OEM2OTYuOTA5IDkwLjAzNDcgNjk5LjcwOSA5Mi4wNjYgNzAzLjg4MSA5My45MzI1QzcwOC4xNjMgOTUuNjg5MyA3MTQuNTMxIDk3LjM5MTEgNzIyLjk4NiA5OS4wMzgxQzczNC4yOTUgMTAxLjM0NCA3NDMuMDc5IDEwNC4wODkgNzQ5LjMzNyAxMDcuMjczQzc1NS43MDUgMTEwLjQ1NyA3NjAuMTUyIDExNC4yNDUgNzYyLjY3NyAxMTguNjM3Qzc2NS4yMDMgMTIzLjAyOSA3NjYuNDY1IDEyOC4zNTQgNzY2LjQ2NSAxMzQuNjEyQzc2Ni40NjUgMTQxLjc0OSA3NjQuNTQ0IDE0OC4wMDggNzYwLjcwMSAxNTMuMzg4Qzc1Ni44NTggMTU4LjY1OCA3NTEuNDc4IDE2Mi43MiA3NDQuNTYxIDE2NS41NzVDNzM3LjY0NCAxNjguNDMgNzI5LjY4MyAxNjkuODU3IDcyMC42OCAxNjkuODU3WiIgZmlsbD0iYmxhY2siLz4KPHBhdGggZD0iTTYwOS4zODkgMTY5Ljg1N0M1OTQuNjc2IDE2OS44NTcgNTgyLjc2MyAxNjYuMzQ0IDU3My42NSAxNTkuMzE3QzU2NC42NDcgMTUyLjI5IDU1OS45MjYgMTQxLjg1OSA1NTkuNDg2IDEyOC4wMjRINTc3LjkzMkM1NzguMjYyIDEzNy40NjcgNTgxLjMzNiAxNDQuMjIgNTg3LjE1NSAxNDguMjgyQzU5Mi45NzQgMTUyLjIzNSA2MDAuNDk1IDE1NC4yMTEgNjA5LjcxOCAxNTQuMjExQzYxNy43MzQgMTU0LjIxMSA2MjQuMTU3IDE1Mi41NjQgNjI4Ljk4OCAxNDkuMjdDNjMzLjgxOSAxNDUuOTc2IDYzNi4yMzQgMTQxLjI1NSA2MzYuMjM0IDEzNS4xMDZDNjM2LjIzNCAxMzEuNzAzIDYzNS40MTEgMTI4LjkwMyA2MzMuNzY0IDEyNi43MDdDNjMyLjExNyAxMjQuNDAxIDYyOS4wNDMgMTIyLjMxNSA2MjQuNTQxIDEyMC40NDhDNjIwLjAzOSAxMTguNTgyIDYxMy40NTIgMTE2Ljc3IDYwNC43NzggMTE1LjAxNEM1OTAuMjg0IDExMi4xNTkgNTc5LjY4OSAxMDguMDk2IDU3Mi45OTEgMTAyLjgyNkM1NjYuNDA0IDk3LjQ0NiA1NjMuMTEgODkuNTk1NSA1NjMuMTEgNzkuMjc0NkM1NjMuMTEgNzIuOTA2NCA1NjQuODY2IDY3LjMwNjggNTY4LjM4IDYyLjQ3NTdDNTcyLjAwMyA1Ny42NDQ2IDU3Ni45OTkgNTMuOTExNiA1ODMuMzY3IDUxLjI3NjRDNTg5LjczNSA0OC42NDEzIDU5Ni45ODIgNDcuMzIzNyA2MDUuMTA3IDQ3LjMyMzdDNjIwLjY5OCA0Ny4zMjM3IDYzMi4zOTEgNTAuODkyMSA2NDAuMTg3IDU4LjAyODlDNjQ4LjA5MiA2NS4xNjU3IDY1Mi4yMSA3NC42NjMyIDY1Mi41MzkgODYuNTIxMkg2MzQuNDIzQzYzMy44NzQgNzguNjE1OSA2MzEuMjM5IDcyLjc0MTcgNjI2LjUxNyA2OC44OTg4QzYyMS45MDYgNjQuOTQ2MSA2MTQuNzY5IDYyLjk2OTggNjA1LjEwNyA2Mi45Njk4QzU5OC4xOSA2Mi45Njk4IDU5Mi41OSA2NC4zOTcyIDU4OC4zMDggNjcuMjUxOUM1ODQuMTM2IDcwLjEwNjYgNTgyLjA1IDc0LjAwNDQgNTgyLjA1IDc4Ljk0NTJDNTgyLjA1IDgyLjU2ODUgNTgyLjc2MyA4NS41MzMxIDU4NC4xOTEgODcuODM4OEM1ODUuNjE4IDkwLjAzNDcgNTg4LjQxOCA5Mi4wNjYgNTkyLjU5IDkzLjkzMjVDNTk2Ljg3MiA5NS42ODkzIDYwMy4yNCA5Ny4zOTExIDYxMS42OTUgOTkuMDM4MUM2MjMuMDA0IDEwMS4zNDQgNjMxLjc4OCAxMDQuMDg5IDYzOC4wNDYgMTA3LjI3M0M2NDQuNDE0IDExMC40NTcgNjQ4Ljg2MSAxMTQuMjQ1IDY1MS4zODYgMTE4LjYzN0M2NTMuOTEyIDEyMy4wMjkgNjU1LjE3NCAxMjguMzU0IDY1NS4xNzQgMTM0LjYxMkM2NTUuMTc0IDE0MS43NDkgNjUzLjI1MyAxNDguMDA4IDY0OS40MSAxNTMuMzg4QzY0NS41NjcgMTU4LjY1OCA2NDAuMTg3IDE2Mi43MiA2MzMuMjcgMTY1LjU3NUM2MjYuMzUzIDE2OC40MyA2MTguMzkyIDE2OS44NTcgNjA5LjM4OSAxNjkuODU3WiIgZmlsbD0iYmxhY2siLz4KPHBhdGggZD0iTTQ4NC43ODcgMTY5Ljg1N0M0NzIuNiAxNjkuODU3IDQ2Mi4xNjkgMTY3LjExMiA0NTMuNDk1IDE2MS42MjJDNDQ0LjgyMSAxNTYuMTMyIDQzOC4yODggMTQ4Ljc3NiA0MzMuODk2IDEzOS41NTNDNDI5LjUwNSAxMzAuMjIgNDI3LjMwOSAxMTkuOSA0MjcuMzA5IDEwOC41OUM0MjcuMzA5IDk3LjI4MTMgNDI5LjUwNSA4Ny4wMTUzIDQzMy44OTYgNzcuNzkyNEM0MzguMjg4IDY4LjQ1OTYgNDQ0LjgyMSA2MS4wNDgzIDQ1My40OTUgNTUuNTU4NUM0NjIuMTY5IDUwLjA2ODcgNDcyLjYgNDcuMzIzNyA0ODQuNzg3IDQ3LjMyMzdDNDk2Ljk3NSA0Ny4zMjM3IDUwNy40MDUgNTAuMDY4NyA1MTYuMDc5IDU1LjU1ODVDNTI0Ljg2MyA2MS4wNDgzIDUzMS40NTEgNjguNDU5NiA1MzUuODQzIDc3Ljc5MjRDNTQwLjIzNSA4Ny4wMTUzIDU0Mi40MzEgOTcuMjgxMyA1NDIuNDMxIDEwOC41OUM1NDIuNDMxIDExOS45IDU0MC4yMzUgMTMwLjIyIDUzNS44NDMgMTM5LjU1M0M1MzEuNDUxIDE0OC43NzYgNTI0Ljg2MyAxNTYuMTMyIDUxNi4wNzkgMTYxLjYyMkM1MDcuNDA1IDE2Ny4xMTIgNDk2Ljk3NSAxNjkuODU3IDQ4NC43ODcgMTY5Ljg1N1pNNDg0Ljc4NyAxNTMuMjIzQzQ5My4zNTEgMTUzLjIyMyA1MDAuNDg4IDE1MS4yNDcgNTA2LjE5OCAxNDcuMjk0QzUxMi4wMTcgMTQzLjM0MSA1MTYuMjk5IDEzOC4wMTYgNTE5LjA0NCAxMzEuMzE4QzUyMS44OTkgMTI0LjUxMSA1MjMuMzI2IDExNi45MzUgNTIzLjMyNiAxMDguNTlDNTIzLjMyNiAxMDAuMjQ2IDUyMS44OTkgOTIuNzI0OCA1MTkuMDQ0IDg2LjAyNzJDNTE2LjI5OSA3OS4yMTk3IDUxMi4wMTcgNzMuODM5NyA1MDYuMTk4IDY5Ljg4N0M1MDAuNDg4IDY1LjkzNDMgNDkzLjM1MSA2My45NTggNDg0Ljc4NyA2My45NThDNDc2LjMzMyA2My45NTggNDY5LjE5NiA2NS45MzQzIDQ2My4zNzcgNjkuODg3QzQ1Ny42NjcgNzMuODM5NyA0NTMuMzg1IDc5LjIxOTcgNDUwLjUzMSA4Ni4wMjcyQzQ0Ny43ODYgOTIuNzI0OCA0NDYuNDEzIDEwMC4yNDYgNDQ2LjQxMyAxMDguNTlDNDQ2LjQxMyAxMTYuOTM1IDQ0Ny43ODYgMTI0LjUxMSA0NTAuNTMxIDEzMS4zMThDNDUzLjM4NSAxMzguMDE2IDQ1Ny42NjcgMTQzLjM0MSA0NjMuMzc3IDE0Ny4yOTRDNDY5LjE5NiAxNTEuMjQ3IDQ3Ni4zMzMgMTUzLjIyMyA0ODQuNzg3IDE1My4yMjNaIiBmaWxsPSJibGFjayIvPgo8cGF0aCBkPSJNMjk5LjY2IDc2LjMyNjRWMTY3Ljg5N0gyODIuMDM3VjQ5LjMxNjRIMzA3LjIzNkwzNDMuMTM5IDE0Ni42NTFMMzc4Ljg3OCA0OS4zMTY0SDQwNC4yNDFWMTY3Ljg5N0gzODYuNDU0Vjc2LjMyNjRMMzUxLjIwOSAxNjcuODk3SDMzNC45MDRMMjk5LjY2IDc2LjMyNjRaIiBmaWxsPSJibGFjayIvPgo8L3N2Zz4K';
 const logoReady = decodeImage(builtinLogo);
+let leaningDemo;
+const leanReady = typeof partnerPreview==='string'
+  ? decodeImage(partnerPreview).then(asset => { leaningDemo=asset; }).catch(() => {})
+  : Promise.resolve();
 const presets = {
   daily:   {position:'top-left',   backdrop:'gradient-grid', left:68, top:44, width:194},
-  partner: {position:'top-center', backdrop:'mint-grid',     left:60, top:30, width:192},
+  partner: {backdrop:'mint-grid'},
   explain: {position:'top-center', backdrop:'white-grid',    left:72, top:32, width:204},
   ama:     {position:'top-left',   backdrop:'gradient',      left:40, top:17, width:158},
   faq:     {position:'top-center', backdrop:'gradient',      left:55, top:25, width:190}
@@ -175,7 +181,7 @@ let issues = [];
 let busy = false;
 const ideas = {
   daily:['坐下捧着便笺，铅笔靠着脸颊，若有所思地望向左上方。','从画面右侧侧身探头，伸手把话筒递向左侧的读者。','趴下支着下巴，睁大眼睛观察左侧刚冒出的新芽。'],
-  partner:['迈开一步，转向右边抬手欢迎新伙伴。','戴上小礼帽，向右侧的合作方鞠躬致意。','屈膝踮脚，双手向右递出一枚打结的友谊手环。'],
+  partner:['身体向画面右侧倾，一只手搭在右边看不见的白框顶边，另一只手挥手欢迎伙伴。','靠在画面右侧的白框边，右侧手掌向下搭在框顶，另一只手轻扶礼帽致意。','一只脚抬起，向画面右侧倾身搭住白框的左上角，另一只手比出胜利手势。'],
   explain:['向右轻跃，松开一架刚折好的纸飞机，目送它起飞。','弯腰用放大镜看一枚齿轮，露出恍然大悟的表情。','戴圆框眼镜，一手托住小电脑，另一手指向右侧的下一步。'],
   ama:['拿起麦克风面向观众，一脚迈向舞台中央，放声大笑。','身体向前倾，一手拢在脸侧倾听提问，另一手把话筒递向嘉宾。','戴上导播耳机，低头看表，举起三根手指倒数开场。'],
   faq:['双手扶住大耳机，闭眼微笑，脚尖随声音打拍子。','歪着头仔细端详一把钥匙，挑起一边眉毛。','坐下来展开小册子，抬眼朝读者眨眼，像是刚找到了答案。']
@@ -190,7 +196,8 @@ $('nextIdea').onclick = () => {
 };
 $('prompt').onclick = async () => {
   const prompt = '请对照我附上的两张 Moss 品牌角色图，为「'+state.fields.title+'」创作一个新姿态。'
-    + $('idea').textContent + '保留圆蓬一体的苔球、短四肢、深绿绒球鼻、黄绿受光面、深绿下缘和深棕手绘线条。'
+    + $('idea').textContent + (state.layout==='partner'?'只画角色，白框留给排版工具绘制。画面右手边的手掌向外探出，位于角色高度的上四分之一处，手掌下方留透明空间。':'')
+    + '保留圆蓬一体的苔球、短四肢、深绿绒球鼻、黄绿受光面、深棕手绘线条。'
     + '用细短叶簇笔触表现质感。只画一只完整角色，透明底 PNG，四周留少量空白。不要画文字、Logo、海报或场景。';
   try {
     await navigator.clipboard.writeText(prompt);
@@ -220,8 +227,11 @@ function mountFields() {
   $('accent').value = state.accent;
   $('background').value = state.background;
   $('logoPosition').value = state.logoPosition;
+  $('logoControl').style.display = state.layout==='partner' ? 'none' : '';
+  $('partnerLayout').hidden = state.layout!=='partner';
   const preset = presets[state.layout];
   for (const [id,value] of [['background',preset.backdrop], ['logoPosition',preset.position]]) {
+    if (!value) continue;
     const options = Array.from($(id).options);
     options[0].textContent = '跟随版式 · '+options.find(option => option.value===value).textContent;
   }
@@ -249,7 +259,8 @@ function mountAssets() {
   for (const [key, label] of assetSlots()) {
     const holder = document.createElement('label');
     const isBuiltin = key==='logo' && state.assets.logo===builtinLogo;
-    holder.textContent = label + (isBuiltin ? ' · 已内置，可替换' : state.assets[key] ? ' · 已载入' : '');
+    const leaning = key==='mascot' && state.layout==='partner' && leaningDemo && (state.demoMascot || !state.assets.mascot);
+    holder.textContent = label + (leaning ? ' · 预览使用靠框示意图' : isBuiltin ? ' · 已内置，可替换' : state.assets[key] ? ' · 已载入' : '');
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/png,image/jpeg,image/webp,image/svg+xml,.svg';
@@ -418,6 +429,7 @@ function pill(value,x,y,width,size=34,min=24,fill=state.accent,color='#111111',b
 
 // Count visible pixels when sizing transparent artwork, keeping files untouched.
 const visibleAreas = new WeakMap();
+const bodyEdges = new WeakMap();
 function mascotBounds(asset) {
   if (visibleAreas.has(asset)) return visibleAreas.get(asset);
   const sw = asset.naturalWidth, sh = asset.naturalHeight;
@@ -439,6 +451,14 @@ function mascotBounds(asset) {
   x1=Math.min(w,x1+3); y1=Math.min(h,y1+3);
   const area = x1>x0 && y1>y0
     ? [x0*sw/w,y0*sh/h,(x1-x0)*sw/w,(y1-y0)*sh/h] : [0,0,sw,sh];
+  // Allow the outstretched paw to cross the corner while the torso stays outside the logo.
+  let right=0;
+  for (let y=Math.floor(y0+(y1-y0)*.44);y<y1;y++) {
+    for (let x=x1-1;x>=x0 && x>right;x--) {
+      if (pixels[4*(y*w+x)+3]>=48) { right=x;break; }
+    }
+  }
+  bodyEdges.set(asset,right>x0 ? (right-x0)/(x1-x0) : 1);
   visibleAreas.set(asset,area);
   return area;
 }
@@ -494,6 +514,7 @@ function drawBackdrop() {
 }
 
 function drawBrand() {
+  if (state.layout==='partner') return; // The complete Moss lockup lives inside the left card.
   const {position,left,top,width} = presets[state.layout];
   const where = state.logoPosition==='auto' ? position : state.logoPosition;
   image('logo',where==='top-left' ? left : (1200-width)/2,top,width,width*207/767);
@@ -503,21 +524,7 @@ function heading(f,size,y,weight) {
   const compact = state.layout==='explain';
   const leadTrack = capSpacing(f.title);
   if (latin(f.title)) weight=500;
-  if (!compact && latin(f.title) && latin(f.highlight)) {
-    // Two lines of equal cap height, as in the English partnership artwork.
-    let px=41.4;
-    while (px>30) {
-      font(px,500,leadTrack);
-      const lead=ctx.measureText(f.title).width;
-      font(px,700,capSpacing(f.highlight));
-      if (lead<=1080 && ctx.measureText(f.highlight).width<=1044) break;
-      px=Math.max(30,px-1);
-    }
-    block(f.title,600,131,1080,px,29,1,{weight:500,tracking:leadTrack,label:'主标题'});
-    pill(f.highlight,600,178,1080,px,26,state.accent,'#111111',true);
-    return;
-  }
-  for (;size>=(compact ? 34 : 46);size--) {
+  for (;size>=(compact ? 34 : 52);size--) {
     font(size,weight,leadTrack);
     const left = ctx.measureText(f.title).width;
     font(size,latin(f.highlight)?700:800,capSpacing(f.highlight));
@@ -528,8 +535,8 @@ function heading(f,size,y,weight) {
     if (right) pill(f.highlight,600+total/2-right/2,y,right,size,24,state.accent,'#111111',true);
     return;
   }
-  block(f.title,600,compact?116:128,1080,compact?34:46,29,1,{label:'主标题',weight,tracking:leadTrack});
-  pill(f.highlight,600,compact?168:195,1040,compact?33:44,24,state.accent,'#111111',true);
+  block(f.title,600,compact?116:65,1080,compact?34:41.4,29,1,{label:'主标题',weight,tracking:leadTrack});
+  pill(f.highlight,600,compact?168:117,1080,compact?33:41.4,24,state.accent,'#111111',true);
 }
 
 function footer(value,x,y,width,align='center') {
@@ -554,19 +561,59 @@ function drawDaily(f) {
   image('mascot',668,98,472,478,'Moss 吉祥物');
 }
 
+function drawPartnerMascot(top) {
+  const asset = state.demoMascot && leaningDemo ? leaningDemo : images.mascot || leaningDemo;
+  if (!asset) return;
+  const area = mascotBounds(asset);
+  const body = bodyEdges.get(asset);
+  const scale = Math.min(334/area[2], 288/area[3], 255/(area[2]*body));
+  const width=area[2]*scale, height=area[3]*scale;
+  const x=Math.min(282-body*width,354-width);
+  const y=top-height*.31;
+  ctx.save();
+  const shadow=ctx.createRadialGradient(0,0,0,0,0,1);
+  shadow.addColorStop(0,'#31501735');
+  shadow.addColorStop(1,'#31501700');
+  ctx.translate(x+width*.48,y+height-3);
+  ctx.scale(width*.37,12);
+  ctx.fillStyle=shadow;
+  ctx.fillRect(-1,-1,2,2);
+  ctx.restore();
+  ctx.drawImage(asset,...area,x,y,width,height);
+  // A pair of small highlights above the waving hand.
+  function sparkle(cx,cy,r) {
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.fillStyle=state.accent;
+    ctx.beginPath();
+    ctx.moveTo(0,-r);
+    for (let i=0;i<4;i++) {
+      ctx.quadraticCurveTo(r*.1,-r*.1,r,0);
+      ctx.rotate(Math.PI/2);
+    }
+    ctx.fill();
+    ctx.restore();
+  }
+  sparkle(x+width*.19,y+height*.025,15);
+  sparkle(x+width*.10,y+height*.12,9);
+}
+
 function drawPartner(f) {
-  heading(f,64,163,600);
-  const center = f.caption ? 366 : 409;
-  const side = f.caption ? 278 : 336;
-  image('mascot',344-side/2,center-side/2,side,side,'Moss 吉祥物');
-  text('×',574,center,64,500);
+  heading(f,64,106,600);
+  const center = f.caption ? 370 : 405;
+  const h = f.caption ? 226 : 244;
+  const top = center-h/2;
   ctx.save();
   ctx.shadowColor = '#25472010';
   ctx.shadowBlur = 16*state.width/1200;
   ctx.shadowOffsetY = 6*state.width/1200;
-  card(642,center-115,424,230);
+  box(274,top,378,h,30,'#ffffff','#cfd5ce');
+  box(722,top,410,h,30,'#ffffff','#cfd5ce');
   ctx.restore();
-  image('partner',684,center-68,340,136,'合作方 Logo');
+  text('×',687,center,59,500);
+  image('logo',304,center-61,318,122);
+  image('partner',764,center-68,326,136,'合作方 Logo');
+  drawPartnerMascot(top);
   block(f.caption,600,547,1080,36,24,1,{weight:600,tracking:latin(f.caption) ? .045 : 0,label:'底部补充'});
   footer(f.footer,600,615,1080);
 }
@@ -648,8 +695,11 @@ const draw = {daily:drawDaily, partner:drawPartner, explain:drawExplain, ama:dra
 function validate() {
   if (fontIssue) issues.push(fontIssue);
   const requiredAssets = assetSlots().filter(([key]) => !key.startsWith('avatar'));
-  for (const [key,label] of requiredAssets) if (!images[key]) issues.push('缺少'+label);
-  if (state.demoMascot) issues.push('示意角色，请替换为正式素材');
+  const partnerDemo = state.layout==='partner' && !images.mascot && leaningDemo;
+  for (const [key,label] of requiredAssets) {
+    if (!images[key] && !(key==='mascot' && partnerDemo)) issues.push('缺少'+label);
+  }
+  if (state.demoMascot || partnerDemo) issues.push('示意角色，请替换为正式素材');
   for (const [key,label,sample] of layouts[state.layout]) {
     const value = state.fields[key].trim();
     if (label.includes('可选')) continue;
@@ -724,7 +774,7 @@ $('save').addEventListener('click', () => download(
 ));
 $('open').addEventListener('click', () => $('project').click());
 async function loadProject(imported) {
-  await fontsReady;
+  await Promise.all([fontsReady,leanReady]);
   if (!imported || imported.version !== 1 || !Object.hasOwn(layouts,imported.layout)) {
     throw Error('请选择由本工具保存的项目 JSON。');
   }
@@ -762,7 +812,7 @@ $('export').addEventListener('click', () => exportPng(false));
 $('draft').addEventListener('click', () => exportPng(true));
 mountFields();
 render();
-Promise.all([fontsReady,logoReady]).then(([,logo]) => {
+Promise.all([fontsReady,logoReady,leanReady]).then(([,logo]) => {
   if (state.assets.logo===builtinLogo) images.logo=logo;
   render();
 });

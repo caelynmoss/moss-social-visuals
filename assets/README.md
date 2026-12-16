@@ -2,7 +2,7 @@
 
 ## 内置 Logo
 
-[绿标黑字横版 SVG](moss_logo_black.svg) 适合本包的全部浅底海报。原始画板 767 × 207，图形与字标保持一体。脚本自动读取该文件，离线编辑器也内置了同一份 SVG。默认使用左上或顶部居中，上传替换版后可点「恢复内置 Logo」。团队需要指定别的正式版本时，可用 `assets.logo` 明确传入。
+[绿标黑字横版 SVG](moss_logo_black.svg) 适合本包的全部浅底海报。原始画板 767 × 207，图形与字标保持一体。脚本自动读取该文件，离线编辑器也内置了同一份 SVG。合作官宣固定放入左侧白框，其他版式默认使用左上或顶部居中。上传替换版后可点「恢复内置 Logo」。团队需要指定别的正式版本时，可用 `assets.logo` 明确传入。
 
 ## 团队角色参考
 
@@ -10,7 +10,7 @@ Agent 有团队云盘权限时，按名称查找 `Moss Brand Assets`。在 `Moss
 
 ## 本次新角色
 
-先把新动作生成到项目工作目录，再通过 brief 的 `assets.mascot` 指定文件，或在排版工具中上传。推荐长边至少 900 px 的透明 PNG，检查轮廓和道具完整。附带的五张 `demo-*.png` 是 AI 绘制的示意图，脚本会标记为草稿。示例已使用内置的官方 Logo。
+先把新动作生成到项目工作目录，再通过 brief 的 `assets.mascot` 指定文件，或在排版工具中上传。推荐长边至少 900 px 的透明 PNG，检查轮廓和道具完整。附带的五张 `demo-*.png` 是 AI 绘制的示意图，脚本会标记为草稿。`partner-preview.js` 内嵌了同一张搭框示意图，方便离线编辑器预览。示例已使用内置的官方 Logo。
 
 以下是脚本在本地 `assets/` 里能自动识别的文件名。明确传入的文件优先。无需给新角色套用这些名称。
 
@@ -18,7 +18,7 @@ Agent 有团队云盘权限时，按名称查找 `Moss Brand Assets`。在 `Moss
 |---|---|
 | `moss_logo_black.svg` 或 `moss_logo_black.png` | 浅底官方组合，也支持 `moss-logo.svg` 或 `moss-logo.png` |
 | `mascot-think.png` 或 `mascot-neutral.png` | 日常动态 |
-| `mascot-wave.png` | 合作官宣 |
+| `mascot-lean.png` 或 `mascot-wave.png` | 合作官宣，优先选用向右搭框的姿态 |
 | `mascot-run.png` | 机制说明 |
 | `mascot-mic.png` | X Space / AMA |
 | `mascot-listen.png` 或 `mascot-key.png` | 问答 |

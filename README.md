@@ -10,16 +10,16 @@
 
 ## 英文海报统一用 Geist
 
-英文标题、数字、说明、账号和网址都用随包的 **Geist**。浅底引题用 Medium 500，品牌绿上的重点用 Bold 700，底部补充用 SemiBold 600。中文仍用 Noto Sans SC，品牌 Logo 保留官方字标。[查看英文样图](references/previews/moss-partner-1080p.png)
+英文标题、数字、说明、账号和网址都用随包的 **Geist**。浅底引题用 Medium 500，品牌绿上的重点用 Bold 700，底部补充用 SemiBold 600。中文仍用 Noto Sans SC，品牌 Logo 保留官方字标。[查看英文样图](references/previews/moss-partner-duo-1080p.png)
 
 ## Logo 和背景
 
-五张样图都使用完整的 [Moss 横版 Logo](assets/moss_logo_black.svg)，绿色图标在左，黑色 MOSS 字标在右。两部分等比缩放、一起放置。Agent 和排版工具会自动加入随包提供的 SVG。可以在编辑器中切换「Logo 位置」和「画布背景」，也可以直接把偏好告诉 Agent。
+五张样图都使用完整的 [Moss 横版 Logo](assets/moss_logo_black.svg)，绿色图标在左，黑色 MOSS 字标在右。两部分等比缩放、一起放置。Agent 和排版工具会自动加入随包提供的 SVG。合作图将 Moss Logo 固定在左侧白框中，其余四种版式可在左上和顶部居中之间切换。每种版式都能切换背景。
 
 | 海报 | Logo | 背景 |
 |---|---|---|
 | 日常动态 | 左上 | 浅绿渐变叠淡网格 |
-| 合作官宣 | 顶部居中 | 浅苔底淡网格 |
+| 合作官宣 | 左框放 Moss，右框放合作方 | 浅苔底淡网格 |
 | 机制说明 | 顶部居中 | 白底淡网格 |
 | X Space / AMA | 左上 | 浅绿渐变 |
 | FAQ | 顶部居中 | 浅绿渐变 |
@@ -29,6 +29,8 @@
 > 用 $moss-social-visuals 做一张中文社区互动图。标题是「你的第一个 Agent 会做什么？」让 Moss 趴在桌边，把小话筒递给读者。自由设计表情，Logo 放左上，背景用浅绿渐变叠淡网格。
 
 > 用 $moss-social-visuals 做三张同系列英文图，分别用于 AMA 预告、开场和回顾。时间、嘉宾与头像见附件。字体、配色和署名位置统一，三张分别设计不同的角色动作。
+
+> 用 $moss-social-visuals 做一张英文 Ecosystem Partner 官宣图。标题用 MOSS ECOSYSTEM PARTNER。左框放内置 Moss Logo，右框放附件中的合作方 Logo，让 Moss 从左侧搭住左框，另一只手挥手。
 
 ## 安装与第一次使用
 
@@ -45,9 +47,11 @@
 
 ## 更多 16:9 海报示例
 
-### 合作官宣 · 顶部居中 Logo
+### Ecosystem Partner · 双白框
 
-![合作官宣，顶部居中为绿色图标和黑色 MOSS 字标](references/previews/moss-partner-1080p.png)
+左框放完整 Moss Logo，右框放合作方 Logo，两框之间留出「×」。Moss 从左侧靠着白框，手掌搭在左上角。图中的 STUDIO A 是示意字标，制作时请上传本次合作方的正式 Logo。
+
+![Moss 吉祥物从左侧搭着白框，左框放绿色图标和黑色 MOSS 字标，右框放合作方 Logo](references/previews/moss-partner-duo-1080p.png)
 
 ### 机制说明 · 顶部居中 Logo
 
